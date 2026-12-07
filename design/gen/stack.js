@@ -70,4 +70,28 @@ function stack(items, { theme = 'pixel', title = 'TECH STACK', columns = 8, labe
   return px.svg()
 }
 
-module.exports = { stack }
+// Carrossel infinito: UMA fila de ícones que rola em loop contínuo (animação CSS dentro do SVG; funciona em <img> no README).
+// A sequência é repetida o bastante para cobrir a largura; a animação anda exatamente 1 sequência, então o laço não tem emenda.
+function stackMarquee(items, { theme = 'pixel', width = 820, speed = 36, size = 2 } = {}) {
+  const keys = [...new Set((items || []).filter(key => Object.hasOwn(ICONS, key)))]
+  const spd = Math.max(8, Math.min(200, Number(speed) || 36))
+  const w = Math.max(240, Math.min(1600, Math.round(Number(width) || 820)))
+  const scale = size === 3 ? 3 : 2
+  const tile = 16 * scale
+  const gap = 14
+  const step = tile + gap
+  const h = tile + 8
+  if (!keys.length) return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"></svg>`
+  const seq = keys.length * step
+  const copies = Math.ceil(w / seq) + 1
+  const one = keys.map((key, i) => `<g><title>${escape(ICONS[key].name)}</title>${iconPixels(ICONS[key], i * step, 4, scale, theme)}</g>`).join('')
+  const track = Array.from({ length: copies }, (_, c) => `<use href="#sq" x="${c * seq}"/>`).join('')
+  const dur = (seq / spd).toFixed(2)
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges" role="img" aria-label="Tecnologias: ${escape(keys.map(k => ICONS[k].name).join(', '))}">`
+    + `<defs><g id="sq">${one}</g><linearGradient id="fd"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".06" stop-color="#fff"/><stop offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+    + `<mask id="fm"><rect width="${w}" height="${h}" fill="url(#fd)"/></mask></defs>`
+    + `<style>.t{animation:m ${dur}s linear infinite}@keyframes m{to{transform:translateX(-${seq}px)}}@media (prefers-reduced-motion:reduce){.t{animation:none}}</style>`
+    + `<g mask="url(#fm)"><g class="t">${track}</g></g></svg>`
+}
+
+module.exports = { stack, stackMarquee }

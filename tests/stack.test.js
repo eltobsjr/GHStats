@@ -60,3 +60,31 @@ describe('roteamento /api/stack', () => {
     expect(files.length).toBeLessThanOrEqual(12)
   })
 })
+
+describe('carrossel infinito (marquee=1)', () => {
+  const { stackMarquee } = require('../design/gen/stack')
+  const keys = ['java', 'python', 'react', 'docker']
+  test('gera SVG com animação infinita e sem recursos externos', () => {
+    const svg = stackMarquee(keys)
+    expect(svg.startsWith('<svg')).toBe(true)
+    expect(svg).toMatch(/animation:m [\d.]+s linear infinite/)
+    expect(svg).not.toMatch(/(href|src)="https?:/)
+  })
+  test('anda exatamente uma sequência (laço sem emenda) e cobre a largura', () => {
+    const svg = stackMarquee(keys, { width: 820 })
+    const seq = Number(svg.match(/translateX\(-(\d+)px\)/)[1])
+    expect(seq).toBe(keys.length * 46)
+    const uses = (svg.match(/<use /g) || []).length
+    expect(uses * seq).toBeGreaterThanOrEqual(820 + seq)
+  })
+  test('ignora chaves desconhecidas e aceita lista vazia', () => {
+    expect(stackMarquee(['nao-existe']).startsWith('<svg')).toBe(true)
+    expect(stackMarquee([]).startsWith('<svg')).toBe(true)
+  })
+  test('/api/stack?marquee=1 devolve o carrossel', async () => {
+    const stack = require('../lib/stack-handler')
+    let body = ''
+    await stack({ query: { user: 'x', items: 'java,python', marquee: '1' } }, { setHeader() {}, end: c => { body += c } })
+    expect(body).toContain('infinite')
+  })
+})
