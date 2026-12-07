@@ -53,5 +53,7 @@ if (!html.includes('rpg-hud')) {
   const k = html.indexOf('<button type="button" role="tab" id="tab-sobre"')
   html = html.slice(0, k) + btn + html.slice(k)
 }
+const DARK = '.profile-rpg svg.rpg-hud{width:100%!important;max-width:none!important;height:auto!important;object-fit:fill!important}/*dark*/.profile-cards.exact-pair{align-items:start!important}.profile-feature{background:#080b22!important;border-color:#3a49b0!important}.profile-feature p,.profile-feature figcaption{background:#0c1030!important}.exact-mock,.mock{background:#070a1f!important}.profile-rpg .pxa,.profile-rpg .rpg-hud{display:block;margin:0}.profile-rpg .rpg-hud{margin-top:-1px}.fichabox{justify-content:flex-start!important;background:#080b22!important}.tool-window{background:#060920!important}\n'
+if (!html.includes('/*dark*/')) html = html.replace('</style>', DARK + '</style>')
 fs.writeFileSync(FILE, html)
 console.log('ok', Math.round(html.length / 1024) + 'KB', 'rpg-hud:', (html.match(/rpg-hud/g) || []).length)
