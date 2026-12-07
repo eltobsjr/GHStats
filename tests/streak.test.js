@@ -1,4 +1,4 @@
-const { calculateStreaks, renderCard } = require('../api/streak')
+const { calculateStreaks } = require('../lib/data/streak')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -24,14 +24,3 @@ test('calculateStreaks counts current streak from end', () => {
   expect(currentStreak).toBe(3)
 })
 
-test('renderCard shows both streak values', () => {
-  const svg = renderCard({ currentStreak: 7, longestStreak: 42, totalContributions: 300, hasToken: true }, theme)
-  expect(svg).toContain('7')
-  expect(svg).toContain('42')
-  expect(svg).toMatch(/^<svg/)
-})
-
-test('renderCard shows token hint when no token', () => {
-  const svg = renderCard({ currentStreak: 0, longestStreak: 0, totalContributions: 0, hasToken: false }, theme)
-  expect(svg).toContain('GITHUB_TOKEN')
-})

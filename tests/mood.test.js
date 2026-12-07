@@ -1,4 +1,4 @@
-const { analyzeMessages, renderCard } = require('../api/mood')
+const { analyzeMessages } = require('../lib/data/mood')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -17,10 +17,3 @@ test('analyzeMessages returns zero counts for uncategorized', () => {
   expect(result.feat).toBe(0)
 })
 
-test('renderCard shows category bars', () => {
-  const counts = { feat: 40, fix: 30, refactor: 15, chaos: 5, docs: 5, wip: 5 }
-  const svg = renderCard({ counts, total: 100 }, theme)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('feat')
-  expect(svg).toContain('fix')
-})

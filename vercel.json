@@ -1,9 +1,10 @@
 {
-  "buildCommand": "node preview.js && mkdir -p public && cp preview.html public/index.html && cp proposta-visual.html proposta-temas.html public/",
+  "buildCommand": "rm -rf public && mkdir -p public && cp -r site/. public/ && cp proposta-visual.html proposta-temas.html public/",
   "functions": {
     "api/*.js": {
-      "memory": 256,
-      "maxDuration": 10
+      "memory": 512,
+      "maxDuration": 10,
+      "includeFiles": "{design/out/chars.json,design/gen/**,design/vendor/**}"
     }
   },
   "routes": [

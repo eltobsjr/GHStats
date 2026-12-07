@@ -1,4 +1,4 @@
-const { fetchData, renderCard } = require('../api/stats')
+const { fetchData } = require('../lib/data/stats')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -30,17 +30,3 @@ test('fetchData handles null calendar (no token)', async () => {
   expect(data.totalCommits).toBeNull()
 })
 
-test('renderCard returns valid SVG with stats', () => {
-  const data = { name: 'Elton', totalStars: 42, totalCommits: 500, followers: 7, totalRepos: 15 }
-  const svg = renderCard(data, theme)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('42')
-  expect(svg).toContain('500')
-  expect(svg).toContain('Elton')
-})
-
-test('renderCard shows token hint when commits null', () => {
-  const data = { name: 'X', totalStars: 0, totalCommits: null, followers: 0, totalRepos: 0 }
-  const svg = renderCard(data, theme)
-  expect(svg).toContain('GITHUB_TOKEN')
-})

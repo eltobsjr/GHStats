@@ -1,4 +1,4 @@
-const { analyzeNocturnal, renderCard } = require('../api/nocturnal')
+const { analyzeNocturnal } = require('../lib/data/nocturnal')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -26,15 +26,3 @@ test('analyzeNocturnal finds most active hour', () => {
   expect(result.mostActiveHour).toBe(23)
 })
 
-test('renderCard shows night commits and peak hour', () => {
-  const data = { nightCommits: 234, mostActiveHour: 2, longestSessionMs: 6 * 3600000, hasToken: true }
-  const svg = renderCard(data, theme)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('234')
-  expect(svg).toContain('2am')
-})
-
-test('renderCard shows token hint without token', () => {
-  const svg = renderCard({ hasToken: false }, theme)
-  expect(svg).toContain('GITHUB_TOKEN')
-})

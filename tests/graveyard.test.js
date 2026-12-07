@@ -1,4 +1,4 @@
-const { classifyRepos, renderCard } = require('../api/graveyard')
+const { classifyRepos } = require('../lib/data/graveyard')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -22,11 +22,3 @@ test('classifyRepos splits into active/dormant/dead', () => {
   expect(result.active).not.toContain('forked')
 })
 
-test('renderCard shows counts for each category', () => {
-  const data = { active: ['a', 'b'], dormant: ['c'], dead: ['d', 'e', 'f'] }
-  const svg = renderCard(data, theme)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('Active')
-  expect(svg).toContain('Dead')
-  expect(svg).toContain('3')
-})

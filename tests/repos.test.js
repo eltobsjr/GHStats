@@ -1,4 +1,4 @@
-const { pickTopRepos, renderCard } = require('../api/repos')
+const { pickTopRepos } = require('../lib/data/repos')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -17,9 +17,3 @@ test('pickTopRepos returns top 6 sorted by stars, skipping forks', () => {
   expect(top.length).toBeLessThanOrEqual(6)
 })
 
-test('renderCard shows repo names and stars', () => {
-  const repos = [{ name: 'cool-project', stargazers_count: 99, forks_count: 10, language: 'Go' }]
-  const svg = renderCard(repos, theme)
-  expect(svg).toContain('cool-project')
-  expect(svg).toContain('99')
-})

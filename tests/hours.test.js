@@ -1,4 +1,4 @@
-const { buildGrid, renderCard } = require('../api/hours')
+const { buildGrid } = require('../lib/data/hours')
 const { getTheme } = require('../lib/themes')
 
 const theme = getTheme('dark')
@@ -18,15 +18,3 @@ test('buildGrid returns 7x24 grid', () => {
   expect(grid[0]).toHaveLength(24)
 })
 
-test('renderCard returns SVG with grid', () => {
-  const grid = Array(7).fill(null).map(() => Array(24).fill(0))
-  grid[1][14] = 10
-  const svg = renderCard({ grid, hasToken: true }, theme)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('<rect')
-})
-
-test('renderCard shows token hint without token', () => {
-  const svg = renderCard({ grid: null, hasToken: false }, theme)
-  expect(svg).toContain('GITHUB_TOKEN')
-})

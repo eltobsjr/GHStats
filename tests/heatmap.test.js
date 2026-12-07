@@ -1,22 +1,17 @@
-const { extractSvg, recolor } = require('../api/heatmap')
-const { getTheme } = require('../lib/themes')
+const { toLevels } = require('../lib/data/heatmap')
 
-const theme = getTheme('dark')
+const day = (date, contributionCount) => ({ date, contributionCount })
 
-test('extractSvg pulls svg element from html fragment', () => {
-  const html = '<div><svg width="100"><rect fill="#ebedf0"/></svg></div>'
-  const svg = extractSvg(html)
-  expect(svg).toMatch(/^<svg/)
-  expect(svg).toContain('<rect')
+test('toLevels devolve colunas de 7 níveis entre 0 e 4', () => {
+  const calendar = { weeks: [{ contributionDays: [day('2026-01-04', 0), day('2026-01-05', 1), day('2026-01-06', 4), day('2026-01-07', 9)] }] }
+  const [col] = toLevels(calendar)
+  expect(col).toHaveLength(7)
+  expect(col[0]).toBe(0)
+  expect(Math.max(...col)).toBeLessThanOrEqual(4)
+  expect(col[3]).toBeGreaterThanOrEqual(col[1])
 })
 
-test('extractSvg returns null when no svg found', () => {
-  expect(extractSvg('<div>no svg here</div>')).toBeNull()
-})
-
-test('recolor replaces github green palette with theme accent', () => {
-  const svg = '<svg><rect fill="#216e39"/><rect fill="#ebedf0"/></svg>'
-  const result = recolor(svg, theme)
-  expect(result).toContain(theme.accent)
-  expect(result).not.toContain('#216e39')
+test('toLevels aguenta calendário sem contribuições', () => {
+  const calendar = { weeks: [{ contributionDays: [day('2026-01-04', 0)] }] }
+  expect(toLevels(calendar)[0].every(v => v === 0)).toBe(true)
 })
