@@ -54,123 +54,175 @@
     drawIcons()
 
     // ---------- laboratório ----------
-    const themeSel = $('#theme'), presetSel = $('#preset'), userIn = $('#user')
-    D.themes.forEach(t => themeSel.append(el('option', { value: t }, themeLabel(t))))
+    const userIn = $('#user'), themesEl = $('#themes'), presetSel = $('#preset'), rowsEl = $('#rows'), canvas = $('#canvas'), line = $('#dropline')
     const PRESETS = {
-      'Perfil completo (igual ao do dono)': [['stack-marquee'], ['rpg-scene', 'langs-treemap-tall']],
+      'Perfil completo': [['stack-marquee'], ['rpg-scene', 'langs-treemap-tall']],
       'Só estatísticas': [['stats'], ['streak'], ['langs-donut']],
       'Atividade': [['heatmap'], ['activity', 'hours']],
       'Personalidade': [['mood', 'dna'], ['graveyard']],
     }
+    const DEFAULT_STACK = ['java', 'spring', 'python', 'javascript', 'typescript', 'react', 'docker', 'git', 'linux']
     Object.keys(PRESETS).forEach(n => presetSel.append(el('option', { value: n }, n)))
-    let rows = []; let fmt = 'html'; let light = false
+    let rows = [], theme = 'pixel', fmt = 'html'
+    const newCell = id => ({ id, items: cards[id].stack ? DEFAULT_STACK.slice() : undefined })
+    const fromPreset = n => PRESETS[n].map(r => r.map(newCell))
     const saved = (() => { try { return JSON.parse(store.get('ghstats-lab') || 'null') } catch (e) { return null } })()
     const shared = (() => { try { return JSON.parse(decodeURIComponent(escape(atob(new URLSearchParams(location.search).get('m') || '')))) } catch (e) { return null } })()
     const st = shared || saved || {}
     if (st.rows) rows = st.rows.map(r => r.filter(c => cards[c.id])).filter(r => r.length)
-    userIn.value = st.user || ''; themeSel.value = D.themes.includes(st.theme) ? st.theme : 'pixel'
-    if (!rows.length) rows = PRESETS['Perfil completo (igual ao do dono)'].map(r => r.map(id => ({ id, items: cards[id].stack ? ['java', 'spring', 'python', 'javascript', 'typescript', 'react', 'docker', 'git', 'linux'] : undefined })))
+    if (!rows.length) rows = fromPreset('Perfil completo')
+    userIn.value = st.user || ''; if (D.themes.includes(st.theme)) theme = st.theme
+    D.themes.forEach(t => themesEl.append(el('button', { type: 'button', role: 'radio', 'aria-checked': t === theme, 'data-t': t, onclick: () => { theme = t; themesEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', b.dataset.t === t)); render(); drawLib() } }, themeLabel(t))))
+    const persist = () => store.set('ghstats-lab', JSON.stringify({ rows, user: userIn.value, theme }))
+    const opts = () => { const u = userIn.value.trim(); return { user: userOk(u) ? u : '', theme, demo: !userOk(u) } }
+    const isStack = c => cards[c.id].stack
+    const canPair = (a, b) => !isStack(a) && !isStack(b)
+    const coarse = matchMedia('(pointer:coarse)').matches
+    $('#shelfTip').textContent = coarse ? 'toque para adicionar' : 'arraste para a direita'
 
-    const persist = () => store.set('ghstats-lab', JSON.stringify({ rows, user: userIn.value, theme: themeSel.value }))
-    const newCell = id => ({ id, items: cards[id].stack ? ['java', 'python', 'javascript', 'react', 'docker', 'git'] : undefined })
-    const opts = () => { const u = userIn.value.trim(); return { user: userOk(u) ? u : '', theme: themeSel.value, demo: !userOk(u) } }
+    // biblioteca (miniaturas)
+    const lib = $('#libList')
+    function addNew(id) { rows.push([newCell(id)]); render(); canvas.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) }
+    function drawLib() {
+      const q = $('#libSearch').value.trim().toLowerCase(); lib.textContent = ''; const o = opts(); const groups = {}
+      D.cards.filter(c => !q || (c.name + ' ' + c.group + ' ' + c.api).toLowerCase().includes(q)).forEach(c => (groups[c.group] = groups[c.group] || []).push(c))
+      Object.entries(groups).forEach(([g, list]) => { lib.append(el('h4', {}, g)); list.forEach(c => {
+        const t = el('button', { class: 'tile', type: 'button', 'data-id': c.id, 'aria-label': 'Adicionar ' + c.name }, el('img', { src: url({ id: c.id }, { theme, demo: true }), alt: '', loading: 'lazy' }), el('span', {}, c.name))
+        t.addEventListener('click', e => { if (!t.dataset.dragged) addNew(c.id); delete t.dataset.dragged })
+        t.addEventListener('pointerdown', e => beginDrag(e, { id: c.id }, t))
+        lib.append(t) }) })
+      if (!lib.children.length) lib.append(el('p', { class: 'hint' }, 'Nenhum card com esse nome.'))
+    }
+    $('#libSearch').addEventListener('input', drawLib)
 
-    function addCard(id, rowIndex, side) {
-      if (!cards[id]) return
-      const c = newCell(id)
-      if (rowIndex != null && rows[rowIndex] && rows[rowIndex].length < 2 && !cards[id].stack && !rows[rowIndex].some(x => cards[x.id].stack)) rows[rowIndex].push(c)
-      else rows.push([c])
+    // arrastar de verdade (mouse e caneta); no toque, toque simples adiciona
+    let drag = null
+    function beginDrag(e, payload, src) {
+      if (e.pointerType === 'touch' || e.button !== 0 || e.target.closest('button.act,input,select,textarea,.editor')) return
+      drag = { payload, src, x: e.clientX, y: e.clientY, on: false, ghost: null, tgt: null }
+      window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('keydown', onKey)
+    }
+    function onKey(e) { if (e.key === 'Escape') endDrag(false) }
+    function onMove(e) {
+      if (!drag) return
+      if (!drag.on) {
+        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return
+        drag.on = true; document.body.classList.add('dragging-now'); canvas.classList.add('dragging')
+        const im = drag.src.querySelector('img'); drag.ghost = el('div', { class: 'ghost' }, el('img', { src: im.src, alt: '' })); document.body.append(drag.ghost)
+        if (drag.payload.cell) drag.src.classList.add('dragging')
+      }
+      drag.ghost.style.left = e.clientX + 12 + 'px'; drag.ghost.style.top = e.clientY + 12 + 'px'
+      const edge = 60; if (e.clientY < edge) scrollBy(0, -14); else if (innerHeight - e.clientY < edge) scrollBy(0, 14)
+      drag.tgt = target(e.clientX, e.clientY, drag.payload); showLine(drag.tgt)
+    }
+    function onUp() { endDrag(true) }
+    function endDrag(apply) {
+      window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('keydown', onKey)
+      const d = drag; drag = null; if (!d) return
+      document.body.classList.remove('dragging-now'); canvas.classList.remove('dragging'); line.hidden = true
+      if (d.ghost) d.ghost.remove(); d.src.classList.remove('dragging')
+      if (d.on) { d.src.dataset.dragged = '1'; setTimeout(() => delete d.src.dataset.dragged, 50); if (apply && d.tgt) place(d.payload, d.tgt) }
+    }
+    function target(x, y, p) {
+      const cr = canvas.getBoundingClientRect(); if (x < cr.left - 20 || x > cr.right + 20 || y < cr.top - 20 || y > cr.bottom + 20) return null
+      const els = [...rowsEl.children]; if (!els.length) return { kind: 'end' }
+      const moving = p.cell || newCell(p.id)
+      for (let i = 0; i < els.length; i++) {
+        const r = els[i].getBoundingClientRect(), row = rows[i]
+        if (y < r.top + r.height + 5 && y >= r.top - 5 || (i === 0 && y < r.top)) {
+          const w = r.width
+          if (row.length === 1 && row[0] !== moving && canPair(row[0], moving)) { if (x < r.left + w * .25) return { kind: 'side', row, pos: 0, r } ; if (x > r.right - w * .25) return { kind: 'side', row, pos: 1, r } }
+          return y < r.top + r.height / 2 ? { kind: 'before', row, r } : { kind: 'after', row, r }
+        }
+      }
+      return { kind: 'end' }
+    }
+    function showLine(t) {
+      if (!t) { line.hidden = true; return }
+      const cr = canvas.getBoundingClientRect(); line.hidden = false
+      if (t.kind === 'end') { const e = $('#dropEnd').getBoundingClientRect(); Object.assign(line.style, { left: e.left - cr.left + 'px', width: e.width + 'px', top: e.top - cr.top - 7 + 'px', height: '4px' }); return }
+      const r = t.r
+      if (t.kind === 'side') Object.assign(line.style, { left: (t.pos ? r.right : r.left) - cr.left - 3 + 'px', width: '6px', top: r.top - cr.top + 'px', height: r.height + 'px' })
+      else Object.assign(line.style, { left: r.left - cr.left + 'px', width: r.width + 'px', top: (t.kind === 'before' ? r.top : r.bottom) - cr.top - 5 + 'px', height: '4px' })
+    }
+    function place(p, t) {
+      let cell = p.cell
+      if (cell) { const old = rows.find(r => r.includes(cell)); old.splice(old.indexOf(cell), 1); if (!old.length) rows.splice(rows.indexOf(old), 1) } else cell = newCell(p.id)
+      if (t.kind === 'end' || !rows.includes(t.row)) rows.push([cell])
+      else if (t.kind === 'side') t.row.splice(t.pos, 0, cell)
+      else rows.splice(rows.indexOf(t.row) + (t.kind === 'after' ? 1 : 0), 0, [cell])
       render()
     }
-    // biblioteca
-    const lib = $('#libList')
-    function drawLib(q = '') {
-      q = q.trim().toLowerCase(); lib.textContent = ''
-      const groups = {}; D.cards.filter(c => !q || (c.name + ' ' + c.group + ' ' + c.api).toLowerCase().includes(q)).forEach(c => (groups[c.group] = groups[c.group] || []).push(c))
-      Object.entries(groups).forEach(([g, list]) => { lib.append(el('h4', {}, g)); list.forEach(c => lib.append(el('div', { class: 'item', draggable: 'true', ondragstart: e => { e.dataTransfer.setData('text/plain', c.id); e.dataTransfer.effectAllowed = 'copy' } }, el('span', {}, c.name, c.info ? el('small', {}, c.info) : ''), el('button', { type: 'button', 'aria-label': 'Adicionar ' + c.name, onclick: () => addCard(c.id) }, 'Adicionar')))) })
-      if (q) { const ics = filterIcons(q).slice(0, 8); if (ics.length) { lib.append(el('h4', {}, 'Ícones (vão para o Tech Stack)')); ics.forEach(ic => lib.append(el('div', { class: 'item' }, el('span', {}, ic.n, el('small', {}, ic.k)), el('button', { type: 'button', 'aria-label': 'Adicionar ' + ic.n + ' ao Tech Stack', onclick: () => addIconToStack(ic.k) }, '+')))) } }
-      if (!lib.children.length) lib.append(el('p', { class: 'hint' }, 'Nada encontrado.'))
-    }
-    function addIconToStack(k) {
-      let cell = null; rows.forEach(r => r.forEach(c => { if (cards[c.id].stack) cell = c }))
-      if (!cell) { cell = newCell('stack-marquee'); cell.items = []; rows.push([cell]) }
-      if (!cell.items.includes(k)) cell.items.push(k); render()
-    }
-    $('#libSearch').addEventListener('input', e => drawLib(e.target.value)); drawLib()
 
     // montagem
-    const rowsEl = $('#rows')
-    rowsEl.addEventListener('dragover', e => { e.preventDefault() })
-    rowsEl.addEventListener('drop', e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); if (cards[id]) { addCard(id) } })
+    function move(cell, dir) {
+      const ri = rows.findIndex(r => r.includes(cell)), row = rows[ri], ci = row.indexOf(cell)
+      if (dir === 'left' && ci > 0) { row.splice(ci, 1); row.splice(ci - 1, 0, cell) }
+      else if (dir === 'right' && ci < row.length - 1) { row.splice(ci, 1); row.splice(ci + 1, 0, cell) }
+      else if (dir === 'up' && (ri > 0 || row.length > 1)) { row.splice(ci, 1); if (!row.length) rows.splice(ri, 1); rows.splice(Math.max(ri - 1, 0), 0, [cell]) }
+      else if (dir === 'down' && (ri < rows.length - 1 || row.length > 1)) { row.splice(ci, 1); if (!row.length) rows.splice(ri, 1); rows.splice(ri + 1, 0, [cell]) }
+      render()
+    }
     function render() {
       const o = opts(); rowsEl.textContent = ''
-      $('#empty').style.display = rows.length ? 'none' : ''
-      $('#blockCount').textContent = rows.reduce((n, r) => n + r.length, 0)
-      $('#userHint').textContent = o.user ? 'Prévia com os dados de @' + o.user + '. Se o GitHub limitar a consulta, o card mostra um aviso.' : 'Sem usuário válido, a prévia usa dados de exemplo.'
-      rows.forEach((row, ri) => {
-        const li = el('li', { class: 'row', 'aria-label': 'Linha ' + (ri + 1) })
-        li.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); li.classList.add('over') })
-        li.addEventListener('dragleave', () => li.classList.remove('over'))
-        li.addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); li.classList.remove('over'); addCard(e.dataTransfer.getData('text/plain'), ri) })
-        const tools = el('div', { class: 'rowtools' }, el('b', {}, 'Linha ' + (ri + 1)), el('span', { class: 'grow' }),
-          el('button', { type: 'button', 'aria-label': 'Subir linha', disabled: ri === 0 ? '' : null, onclick: () => { [rows[ri - 1], rows[ri]] = [rows[ri], rows[ri - 1]]; render() } }, '↑'),
-          el('button', { type: 'button', 'aria-label': 'Descer linha', onclick: () => { if (ri < rows.length - 1) { [rows[ri + 1], rows[ri]] = [rows[ri], rows[ri + 1]]; render() } } }, '↓'))
-        if (row.length === 2) tools.append(el('button', { type: 'button', onclick: () => { rows.splice(ri + 1, 0, [row.pop()]); render() } }, 'Separar'))
-        else if (!cards[row[0].id].stack && rows[ri + 1] && rows[ri + 1].length === 1 && !cards[rows[ri + 1][0].id].stack) tools.append(el('button', { type: 'button', onclick: () => { row.push(rows[ri + 1][0]); rows.splice(ri + 1, 1); render() } }, 'Juntar com a de baixo'))
-        li.append(tools)
-        const cells = el('div', { class: 'cells' })
+      canvas.classList.toggle('empty', !rows.length)
+      $('#userHint').textContent = o.user ? 'Mostrando os dados de @' + o.user + '.' : 'Digite o seu usuário para ver os seus dados. Por enquanto, dados de exemplo.'
+      rows.forEach(row => {
+        const li = el('div', { class: 'row' + (row.length === 1 ? ' single' : ''), 'data-n': row.length })
         row.forEach(cell => {
           const c = cards[cell.id]
-          const img = el('img', { src: url(cell, o), alt: c.name, loading: 'lazy', width: c.w, height: c.h })
-          img.addEventListener('error', () => { img.replaceWith(el('p', { class: 'hint bad' }, 'Não deu para carregar este card agora (limite do GitHub?). Tente de novo ou use o modo de exemplo.')) })
-          const box = el('div', { class: 'cell' }, el('h4', {}, c.name, el('button', { type: 'button', 'aria-label': 'Remover ' + c.name, onclick: () => { row.splice(row.indexOf(cell), 1); if (!row.length) rows.splice(ri, 1); render() } }, '✕')), img)
-          if (c.stack) box.append(stackEditor(cell))
-          cells.append(box)
+          const img = el('img', { src: url(cell, o), alt: c.name })
+          img.addEventListener('error', () => img.replaceWith(el('p', { class: 'hint bad' }, 'Não deu para carregar agora. Tente de novo em instantes.')))
+          const btn = (t, l, f) => el('button', { type: 'button', class: 'act', 'aria-label': l, title: l, onclick: e => { e.stopPropagation(); f() } }, t)
+          const bar = el('div', { class: 'bar' }, btn('↑', 'Mover para cima', () => move(cell, 'up')), btn('↓', 'Mover para baixo', () => move(cell, 'down')))
+          if (row.length === 2) bar.append(btn('←', 'Mover para a esquerda', () => move(cell, 'left')), btn('→', 'Mover para a direita', () => move(cell, 'right')))
+          if (c.stack) bar.append(btn('✎', 'Editar tecnologias', () => { cell.edit = !cell.edit; render() }))
+          bar.append(btn('✕', 'Remover ' + c.name, () => { row.splice(row.indexOf(cell), 1); if (!row.length) rows.splice(rows.indexOf(row), 1); render() }))
+          const box = el('div', { class: 'cell', tabindex: '0', 'aria-label': c.name }, el('span', { class: 'name' }, c.name), img, bar)
+          box.addEventListener('pointerdown', e => beginDrag(e, { cell }, box))
+          const wrap = el('div', { class: 'cellwrap', style: 'flex:1 1 0;min-width:0' }, box)
+          if (c.stack && cell.edit) wrap.append(stackEditor(cell))
+          li.append(wrap)
         })
-        li.append(cells); rowsEl.append(li)
+        rowsEl.append(li)
       })
       persist(); code()
     }
     function stackEditor(cell) {
       const chips = el('div', { class: 'chips' }, (cell.items || []).map((k, i) => el('span', { class: 'chip' }, (iconByKey[k] || { n: k }).n, el('button', { type: 'button', 'aria-label': 'Remover ' + k, onclick: () => { cell.items.splice(i, 1); render() } }, '✕'))))
-      const inp = el('input', { type: 'text', placeholder: 'Adicionar tecnologia: python, react…', 'aria-label': 'Adicionar tecnologia', autocomplete: 'off' })
+      const inp = el('input', { type: 'text', placeholder: 'Digite uma tecnologia: python, react…', 'aria-label': 'Adicionar tecnologia', autocomplete: 'off' })
       const ul = el('ul', { role: 'listbox', hidden: '' })
       const add = k => { if (!cell.items.includes(k)) cell.items.push(k); render() }
-      inp.addEventListener('input', () => { const r = inp.value.trim() ? filterIcons(inp.value).slice(0, 8) : []; ul.textContent = ''; r.forEach(ic => ul.append(el('li', { role: 'option', onmousedown: e => { e.preventDefault(); add(ic.k) } }, ic.n + ' · ' + ic.k))); ul.hidden = !r.length })
+      inp.addEventListener('input', () => { const r = inp.value.trim() ? filterIcons(inp.value).slice(0, 8) : []; ul.textContent = ''; r.forEach(ic => ul.append(el('li', { role: 'option', onmousedown: e => { e.preventDefault(); add(ic.k) } }, ic.n))); ul.hidden = !r.length })
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const r = filterIcons(inp.value)[0]; if (r) add(r.k) } })
       inp.addEventListener('blur', () => setTimeout(() => ul.hidden = true, 150))
-      const nfo = el('p', { class: 'hint' }, (cell.items || []).length + ' tecnologias. ' + ((cell.items || []).length > 40 ? 'Muitas para a grade: prefira o carrossel.' : ''))
-      return el('div', { class: 'opts' }, chips, el('div', { class: 'suggest' }, inp, ul), nfo)
+      setTimeout(() => { const f = rowsEl.querySelector('.editor input'); if (f && !document.activeElement.closest('.editor')) f.focus({ preventScroll: true }) }, 0)
+      return el('div', { class: 'editor' }, chips, el('div', { class: 'suggest' }, inp, ul))
     }
 
     // código
     const alt = c => cards[c.id].name
+    $('#light').addEventListener('change', code)
     function code() {
       const o = { ...opts(), abs: true }; if (!o.user) o.user = 'SEU_USUARIO'; o.demo = false
+      const light = $('#light').checked
       const img = (c, w) => {
         const main = url(c, o)
-        if (light && o.theme !== 'papel') { const lu = url(c, { ...o, theme: 'papel' }); return `<picture>\n    <source media="(prefers-color-scheme: light)" srcset="${lu}">\n    <img src="${main}" width="${w}" alt="${alt(c)}" />\n  </picture>` }
+        if (light && o.theme !== 'papel') return `<picture>\n    <source media="(prefers-color-scheme: light)" srcset="${url(c, { ...o, theme: 'papel' })}">\n    <img src="${main}" width="${w}" alt="${alt(c)}" />\n  </picture>`
         return `<img src="${main}" width="${w}" alt="${alt(c)}" />`
       }
-      let out
-      if (fmt === 'html') out = rows.map(r => `<p align="center">\n  ${r.map(c => img(c, r.length === 2 ? '49%' : '100%')).join('\n  ')}\n</p>`).join('\n\n')
-      else out = rows.map(r => r.map(c => `![${alt(c)}](${url(c, o)})`).join(' ')).join('\n\n')
-      $('#code').value = out || '<!-- monte algo na aba Montagem -->'
+      const out = fmt === 'html'
+        ? rows.map(r => `<p align="center">\n  ${r.map(c => img(c, r.length === 2 ? '49%' : '100%')).join('\n  ')}\n</p>`).join('\n\n')
+        : rows.map(r => r.map(c => `![${alt(c)}](${url(c, o)})`).join(' ')).join('\n\n')
+      $('#code').value = out || '<!-- arraste alguns cards para o README -->'
     }
     document.querySelectorAll('[data-fmt]').forEach(b => b.addEventListener('click', () => { fmt = b.dataset.fmt; document.querySelectorAll('[data-fmt]').forEach(x => x.setAttribute('aria-checked', x === b)); code() }))
-    const lt = el('label', { class: 'hint' }, el('input', { type: 'checkbox', onchange: e => { light = e.target.checked; code() } }), ' Trocar para o tema Papel quando o leitor usar o GitHub claro')
-    $('#copy').parentElement.before(lt)
     const say = (m, c) => { const e = $('#copyMsg'); e.textContent = m; e.className = 'hint ' + (c || '') }
-    $('#copy').addEventListener('click', () => { const t = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => say('Copiado! Cole no README.md.'), () => { t.select(); say('Selecione e copie com Ctrl+C.', 'warn') }) })
-    $('#share').addEventListener('click', () => { const m = btoa(unescape(encodeURIComponent(JSON.stringify({ rows, user: userIn.value, theme: themeSel.value })))); const l = location.origin + location.pathname + '?m=' + m + '#lab'; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => say('Link copiado.'), () => say(l, 'warn')) })
-    presetSel.addEventListener('change', () => { const p = PRESETS[presetSel.value]; if (!p) return; rows = p.map(r => r.map(id => ({ ...newCell(id), items: cards[id].stack ? ['java', 'spring', 'python', 'javascript', 'typescript', 'react', 'docker', 'git', 'linux'] : undefined }))); presetSel.value = ''; render() })
-    let t; userIn.addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 700); const u = userIn.value.trim(); $('#userHint').className = 'hint' + (u && !userOk(u) ? ' bad' : '') })
-    themeSel.addEventListener('change', render)
-
-    // abas no celular
-    const panes = { lib: $('#pane-lib'), canvas: $('#pane-canvas'), code: $('#pane-code') }
-    const show = k => { Object.entries(panes).forEach(([n, p]) => p.classList.toggle('on', n === k)); document.querySelectorAll('.labtabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === k)) }
-    document.querySelectorAll('.labtabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.pane)))
-    show('canvas'); render()
+    $('#copy').addEventListener('click', () => { if (!rows.length) return say('Adicione algum card primeiro.', 'warn'); const t = $('#code'); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => say('Copiado! Agora cole no seu README.md.'), () => { t.closest('details').open = true; t.select(); say('Selecione o código abaixo e copie (Ctrl+C).', 'warn') }) })
+    $('#share').addEventListener('click', () => { const m = btoa(unescape(encodeURIComponent(JSON.stringify({ rows, user: userIn.value, theme })))); const l = location.origin + location.pathname + '?m=' + m + '#lab'; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => say('Link copiado.'), () => say(l, 'warn')) })
+    presetSel.addEventListener('change', () => { if (PRESETS[presetSel.value]) { rows = fromPreset(presetSel.value); presetSel.value = ''; render() } })
+    $('#clear').addEventListener('click', () => { rows = []; render() })
+    let t; userIn.addEventListener('input', () => { clearTimeout(t); const u = userIn.value.trim(); $('#userHint').className = 'hint' + (u && !userOk(u) ? ' bad' : ''); t = setTimeout(render, 700) })
+    drawLib(); render()
   }
 })()

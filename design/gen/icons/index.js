@@ -14,6 +14,10 @@ const ICONS = {
   ...require('./ext2-d'),
   ...require('./ext2-e'),
   ...require('./ext2-f'),
+  // refação à mão dos monogramas fracos (sobrescrevem os do lote 2)
+  ...require('./ext3-a'),
+  ...require('./ext3-b'),
+  ...require('./ext3-c'),
 }
 
 // apelidos do devicon apontam para o mesmo ícone

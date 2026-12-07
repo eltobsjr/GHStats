@@ -45,45 +45,52 @@
 </section>
 
 <section id="lab" class="wrap sec">
-  <h2>Laboratório</h2>
-  <p class="sub">Monte o seu README: arraste os cards (ou toque em <b>Adicionar</b>), ajuste e copie o código.</p>
+  <h2>Monte o seu README</h2>
+  <ol class="steps3">
+    <li><b>1</b> Diga o seu usuário</li><li><b>2</b> Arraste os cards</li><li><b>3</b> Copie e cole</li>
+  </ol>
 
-  <div class="labtabs" role="tablist" aria-label="Painéis do laboratório">
-    <button role="tab" aria-selected="true" data-pane="lib" type="button">Biblioteca</button>
-    <button role="tab" aria-selected="false" data-pane="canvas" type="button">Montagem <b id="blockCount">0</b></button>
-    <button role="tab" aria-selected="false" data-pane="code" type="button">Código</button>
+  <div class="who">
+    <label class="field"><span>Seu usuário do GitHub</span><input id="user" type="text" placeholder="ex.: octocat" maxlength="39" autocomplete="off" spellcheck="false"></label>
+    <div class="field"><span>Tema</span><div class="swatches" id="themes" role="radiogroup" aria-label="Tema"></div></div>
   </div>
+  <p class="hint" id="userHint"></p>
 
   <div class="lab">
-    <aside class="pane" id="pane-lib" aria-label="Biblioteca de cards">
-      <label class="field"><span>Buscar card ou ícone</span><input id="libSearch" type="search" placeholder="rpg, rosca, python…" autocomplete="off"></label>
+    <aside class="shelf" aria-label="Cards disponíveis">
+      <div class="shelf-head"><b>Cards</b><span class="hint" id="shelfTip"></span></div>
+      <label class="sr" for="libSearch">Buscar card</label>
+      <input id="libSearch" type="search" placeholder="Buscar card…" autocomplete="off">
       <div id="libList" class="liblist"></div>
     </aside>
 
-    <section class="pane" id="pane-canvas" aria-label="Montagem do README">
-      <div class="settings">
-        <label class="field"><span>Usuário do GitHub</span><input id="user" type="text" inputmode="text" placeholder="seu-usuario" maxlength="39" autocomplete="off" spellcheck="false"></label>
-        <label class="field"><span>Tema</span><select id="theme"></select></label>
-        <label class="field"><span>Modelo</span><select id="preset"><option value="">Escolher modelo…</option></select></label>
+    <div class="stage">
+      <div class="stage-head"><b>Seu README</b>
+        <span class="grow"></span>
+        <label class="sr" for="preset">Modelo</label>
+        <select id="preset"><option value="">Começar de um modelo…</option></select>
+        <button class="btn small" id="clear" type="button">Limpar</button>
       </div>
-      <p class="hint" id="userHint">Sem usuário, a prévia usa dados de exemplo.</p>
-      <ol class="rows" id="rows" aria-label="Linhas do README"></ol>
-      <p class="empty" id="empty">Nada por aqui ainda. Arraste um card da biblioteca ou escolha um modelo.</p>
-    </section>
+      <div class="canvas" id="canvas" aria-label="Área do README">
+        <div id="rows" class="rows"></div>
+        <div class="drop-end" id="dropEnd"><span>Solte aqui</span></div>
+        <div class="dropline" id="dropline" hidden></div>
+      </div>
+    </div>
+  </div>
 
-    <aside class="pane" id="pane-code" aria-label="Código para o README">
-      <div class="out-head"><h3>Cole no seu README.md</h3>
+  <div class="output">
+    <h3>3 · Copie e cole no seu README.md</h3>
+    <p class="actions"><button class="btn primary big" id="copy" type="button">Copiar código</button><span class="hint" id="copyMsg" role="status"></span></p>
+    <details><summary>Ver o código e mais opções</summary>
+      <div class="opts-row">
         <div class="seg" role="radiogroup" aria-label="Formato"><button role="radio" aria-checked="true" data-fmt="html" type="button">HTML</button><button role="radio" aria-checked="false" data-fmt="md" type="button">Markdown</button></div>
+        <label class="check"><input type="checkbox" id="light"> Usar o tema Papel para quem usa o GitHub claro</label>
+        <button class="btn small" id="share" type="button">Copiar link desta montagem</button>
       </div>
       <textarea id="code" readonly spellcheck="false" aria-label="Código gerado"></textarea>
-      <p class="actions"><button class="btn primary" id="copy" type="button">Copiar código</button><button class="btn" id="share" type="button">Copiar link da montagem</button></p>
-      <p class="hint" id="copyMsg" role="status"></p>
-      <ul class="tips">
-        <li>Lado a lado: o GitHub não tem colunas; usamos duas imagens de 49%.</li>
-        <li>O GitHub guarda as imagens em cache por algumas horas.</li>
-        <li>Seu perfil precisa ser público; commits privados só aparecem com o token do servidor.</li>
-      </ul>
-    </aside>
+      <p class="hint">O GitHub guarda as imagens em cache por algumas horas, então mudanças podem demorar a aparecer.</p>
+    </details>
   </div>
 </section>
 

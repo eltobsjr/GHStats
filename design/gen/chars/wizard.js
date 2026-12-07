@@ -94,43 +94,194 @@ function held(g, ctx) {
   g.rect(h[0], h[1], h[0] + 3, h[1] + 2, ctx.skin[2])
 }
 
+const TAU = Math.PI * 2
+
+function bricks(g, x0, y0, x1, y1, cols, bw = 12, bh = 6, seed = 1) {
+  for (let y = y0; y < y1; y++) {
+    const row = Math.floor((y - y0) / bh), ry = (y - y0) % bh
+    const off = row % 2 ? bw / 2 : 0
+    for (let x = x0; x < x1; x++) {
+      const bx = Math.floor((x - x0 + off) / bw), rx = (x - x0 + off) % bw
+      if (ry === 0 || rx === 0) { g.pset(x, y, cols[0]); continue }
+      const v = ((bx * 7 + row * 5 + seed) % 6)
+      let c = v < 2 ? cols[2] : v < 5 ? cols[1] : cols[3]
+      if (ry === 1) c = cols[3]
+      if (ry === bh - 1) c = cols[0]
+      g.pset(x, y, c)
+    }
+  }
+}
+function flame(g, x, yb, w, h, ph, sd) {
+  const f1 = Math.sin((ph + sd) * TAU), f2 = Math.sin((ph * 2 + sd * 2.1) * TAU)
+  const hh = h + Math.round(f1)
+  g.poly([[x - w, yb], [x - w * 0.7, yb - hh * 0.5], [x + f1 * 0.8, yb - hh], [x + w * 0.7, yb - hh * 0.5], [x + w, yb]], hex('#ff8a2b'))
+  g.poly([[x - w * 0.5, yb], [x + f2 * 0.5, yb - hh * 0.7], [x + w * 0.5, yb]], hex('#ffd860'))
+  g.poly([[x - w * 0.2, yb], [x, yb - hh * 0.3], [x + w * 0.2, yb]], hex('#fff4b8'))
+}
+// pontos dentro do vão em arco da janela
+const inArch = (x, y, x0, x1, yTop, yBot) => {
+  if (y > yBot || y < yTop || x < x0 || x >= x1) return false
+  const r = (x1 - x0) / 2, cx = (x0 + x1) / 2, cy = yTop + r
+  if (y >= cy) return true
+  const dx = x + 0.5 - cx, dy = y + 0.5 - cy
+  return dx * dx + dy * dy < r * r
+}
+
 function sceneBg(g, t, st) {
-  const rng = P.rng(11)
-  L.skyBands(g, 0, 52, [hex('#0b0a24'), hex('#14123a'), hex('#1f1b55'), hex('#2f2a73')])
-  L.stars(g, rng, 55, 40, [hex('#8f8fd6'), hex('#ffffff')], t, 1)
-  // lua
-  L.shEll(g, 128, 15, 7, 7, ramp('#e6dcc0'))
-  px(g, [[126, 13], [130, 17], [125, 16]], hex('#cbbf9f'))
-  // torre-observatório à direita
-  const wall = ramp('#3a3568'), dome = ramp('#4b4590')
-  shRect(g, 112, 30, 150, 58, wall)
-  for (let y = 30; y < 58; y += 4) hline(g, 112, 149, y, wall[1])
-  for (let y = 31; y < 58; y += 8) for (let x = 112; x < 150; x += 10) vline(g, x + ((y / 8 | 0) % 2 ? 5 : 0), y, y + 3, wall[1])
-  for (let y = 0; y < 14; y++) { const w = Math.round(Math.sqrt(Math.max(0, 19 * 19 - (y - 14) * (y - 14) * 1.2))); g.rect(131 - w, 30 - y, 131 + w, 31 - y, dome[2]); g.pset(131 - w, 30 - y, dome[3]); g.pset(131 + w - 1, 30 - y, dome[1]) }
-  // fenda e telescópio
-  g.rect(128, 16, 134, 30, hex('#0b0a24'))
-  thick(g, 126, 27, 140, 15, hex('#a8a2d8'), 3)
-  thick(g, 126, 27, 140, 15, hex('#d9d4ff'), 1)
-  // janela e torre à esquerda
-  shRect(g, 8, 24, 36, 58, wall)
-  for (let y = 24; y < 58; y += 4) hline(g, 8, 35, y, wall[1])
-  g.rect(18, 32, 26, 46, hex('#0b0a24')); g.rect(19, 33, 25, 45, hex('#ffd878'))
-  hline(g, 18, 25, 39, hex('#7a5a2c')); vline(g, 22, 33, 45, hex('#7a5a2c'))
-  g.poly([[6, 24], [38, 24], [22, 8]], dome[2]); vline(g, 22, 9, 23, dome[1]); hline(g, 6, 38, 24, dome[1])
-  // chão
+  const ph = st.mode === 'action' ? st.t : t
+  const wall = [hex('#15122e'), hex('#201b44'), hex('#282252'), hex('#322b64')]
+  bricks(g, 0, 0, 165, 58, wall, 12, 6, 3)
+  // vigas e cornija
+  const wood = ramp('#5a3a28')
+  g.rect(0, 0, 165, 3, wood[1]); hline(g, 0, 164, 0, wood[2]); hline(g, 0, 164, 3, wood[0])
+  for (let x = 6; x < 165; x += 24) { g.rect(x, 3, x + 2, 5, wood[1]); px(g, [[x, 5]], wood[0]) }
+
+  // ---- janela em arco com céu estrelado (esquerda) ----
+  const WX0 = 8, WX1 = 40, WT = 7, WB = 46
+  const stone = ramp('#6a6498')
+  for (let y = WT - 4; y <= WB + 3; y++) for (let x = WX0 - 3; x < WX1 + 3; x++) {
+    if (inArch(x, y, WX0 - 3, WX1 + 3, WT - 4, WB + 3) && !inArch(x, y, WX0, WX1, WT, WB)) g.pset(x, y, (x < WX0 || y < WT) && (x + y) % 5 ? stone[2] : stone[1])
+  }
+  const sky = [hex('#0a0924'), hex('#13113a'), hex('#1e1a56'), hex('#2f2a80'), hex('#43399a')]
+  for (let y = WT; y <= WB; y++) for (let x = WX0; x < WX1; x++) {
+    if (!inArch(x, y, WX0, WX1, WT, WB)) continue
+    const k = Math.min(4, Math.floor(((y - WT) / (WB - WT)) * 5))
+    g.pset(x, y, sky[k])
+  }
+  const rng = P.rng(21)
+  for (let k = 0; k < 16; k++) {
+    const sx = WX0 + 1 + Math.floor(rng() * (WX1 - WX0 - 2)), sy = WT + 2 + Math.floor(rng() * (WB - WT - 12))
+    if (!inArch(sx, sy, WX0, WX1, WT, WB)) continue
+    const tw = Math.sin((ph + k * 0.173) * TAU)
+    g.pset(sx, sy, tw > 0.35 ? hex('#ffffff') : tw > -0.4 ? hex('#a9a9ee') : hex('#5a56b0'))
+    if (k % 5 === 0 && tw > 0.5) px(g, [[sx - 1, sy], [sx + 1, sy], [sx, sy - 1], [sx, sy + 1]], hex('#7f7fe0'))
+  }
+  // lua crescente
+  for (let y = 9; y <= 21; y++) for (let x = 24; x <= 36; x++) {
+    const d1 = Math.hypot(x - 30, y - 15), d2 = Math.hypot(x - 32.5, y - 14)
+    if (d1 < 6 && d2 >= 5 && inArch(x, y, WX0, WX1, WT, WB)) g.pset(x, y, d1 < 4 ? hex('#fff6d8') : hex('#e6dcc0'))
+  }
+  // colinas distantes
+  for (let x = WX0; x < WX1; x++) {
+    const hgt = 4 + Math.round(Math.sin(x * 0.35) * 1.6 + Math.sin(x * 0.13) * 2)
+    for (let y = WB - hgt; y <= WB; y++) if (inArch(x, y, WX0, WX1, WT, WB)) g.pset(x, y, y === WB - hgt ? hex('#2b2866') : hex('#171447'))
+  }
+  // travessas de pedra e peitoril
+  const bar = stone[2]
+  vline(g, 23, WT, WB, bar); vline(g, 24, WT, WB, stone[1]); hline(g, WX0, WX1 - 1, 30, bar); hline(g, WX0, WX1 - 1, 31, stone[1])
+  shRect(g, WX0 - 5, WB + 1, WX1 + 5, WB + 5, stone)
+  hline(g, WX0 - 5, WX1 + 4, WB + 1, stone[3])
+
+  // ---- telescópio de latão ao lado da janela ----
+  const brass = ramp('#c8963a')
+  thick(g, 52, 50, 41, 53, hex('#5a4a8a'), 1)
+  thick(g, 51, 40, 42, 52, hex('#5a4a8a'), 1)
+  thick(g, 50, 40, 61, 58, hex('#4a3a70'), 1); thick(g, 52, 40, 53, 58, hex('#4a3a70'), 1)
+  thick(g, 56, 44, 40, 33, brass[2], 4); thick(g, 56, 43, 40, 32, brass[3], 1)
+  thick(g, 44, 36, 39, 33, brass[1], 5); g.rect(38, 30, 40, 33, brass[3])
+  g.rect(55, 41, 60, 47, brass[1]); px(g, [[56, 42]], brass[3])
+
+  // ---- estante de livros (direita) ----
+  const shelf = ramp('#4a2e22')
+  shRect(g, 112, 6, 160, 58, shelf)
+  g.rect(114, 8, 158, 56, hex('#120b18'))
+  const books = ['#c8472e', '#2f6bd1', '#3aa05a', '#e8b13a', '#8a4ab8', '#d8d0f0', '#2aa6c8', '#b83a6a']
+  const bk = new Map()
+  for (const [yy, sd] of [[8, 1], [24, 4], [40, 7]]) {
+    // prateleira
+    g.rect(114, yy + 13, 158, yy + 15, shelf[2]); hline(g, 114, 157, yy + 13, shelf[3]); hline(g, 114, 157, yy + 15, shelf[0])
+    let x = 115
+    for (let i = 0; x < 156; i++) {
+      const w = 2 + ((i * 3 + sd) % 3), h = 8 + ((i * 5 + sd) % 5)
+      if ((i + sd) % 9 === 0) { x += 4; continue }          // vão com objeto
+      const c = books[(i * 3 + sd) % books.length]
+      const rr = ramp(c)
+      if (x + w > 157) break
+      const lean = (i + sd) % 11 === 0
+      g.rect(x, yy + 13 - h, x + w - 1, yy + 12, rr[2]); vline(g, x, yy + 13 - h, yy + 12, rr[3]); vline(g, x + w - 1, yy + 13 - h, yy + 12, rr[0])
+      hline(g, x, x + w - 1, yy + 14 - h + 2, hex('#e8c86a'))
+      x += w + (lean ? 1 : 0)
+    }
+  }
+  // caveira, frasco e vela nos vãos
+  const sk = ramp('#e6dcc0')
+  g.rect(137, 33, 142, 37, sk[2]); px(g, [[138, 35], [141, 35]], hex('#15122e')); hline(g, 138, 141, 38, sk[1])
+  g.rect(145, 29, 148, 36, hex('#3aa6c8')); hline(g, 145, 148, 28, hex('#d8d0f0')); hline(g, 145, 148, 33, hex('#7fe0f8'))
+  g.rect(121, 15, 123, 20, hex('#f0e6c8')); flame(g, 122, 15, 2, 4, ph, 0.15)
+  g.rect(125, 51, 127, 55, hex('#f0e6c8')); flame(g, 126, 51, 2, 4, ph, 0.6)
+
+  // ---- livros flutuando (loop) ----
+  const floatBook = (cx, cy, c, k) => {
+    const dy = Math.round(Math.sin((ph + k) * TAU) * 2), rr = ramp(c)
+    const y = cy + dy
+    g.rect(cx - 5, y, cx + 4, y + 7, rr[2]); hline(g, cx - 5, cx + 4, y, rr[3]); hline(g, cx - 5, cx + 4, y + 7, rr[0]); vline(g, cx - 5, y, y + 7, rr[0])
+    hline(g, cx - 3, cx + 2, y + 3, hex('#e8c86a')); hline(g, cx - 3, cx, y + 5, hex('#e8c86a'))
+    const sp = (ph * 2 + k) % 1
+    if (sp < 0.6) g.pset(cx + 6 + Math.round(Math.sin(sp * TAU) * 2), y - 1 - Math.round(sp * 6), sp < 0.3 ? hex('#ffffff') : hex('#7fd0ff'))
+  }
+  floatBook(104, 20, '#8a4ab8', 0)
+  floatBook(108, 36, '#2f6bd1', 0.5)
+  // livro aberto virando páginas
+  const ob = 18 + Math.round(Math.sin(ph * TAU * 2) * 1)
+  g.poly([[44, 25], [52, 22], [60, 25], [60, 29], [52, 26], [44, 29]], hex('#e6dcc0'))
+  hline(g, 45, 59, 26, hex('#bfb28a')); vline(g, 52, 22, 26, hex('#8a4a2e'))
+  const flip = Math.sin(ph * TAU * 2)
+  g.poly([[52, 22], [52 + Math.round(5 * flip), 19], [52 + Math.round(6 * flip), 23], [52, 26]], hex('#fff6d8'))
+
+  // ---- lanternas penduradas (animadas) ----
+  for (const [lx, sd] of [[64, 0], [100, 0.4]]) {
+    vline(g, lx, 4, 10, hex('#8a8090'))
+    const br = ramp('#c8963a')
+    g.rect(lx - 3, 10, lx + 3, 11, br[2]); g.rect(lx - 3, 20, lx + 3, 21, br[1]); vline(g, lx - 3, 11, 20, br[1]); vline(g, lx + 3, 11, 20, br[1])
+    g.rect(lx - 2, 12, lx + 2, 19, hex('#4a3010'))
+    flame(g, lx, 19, 2, 6, ph, sd)
+    px(g, [[lx, 9], [lx - 1, 8], [lx + 1, 8]], br[3])
+  }
+
+  // ---- caldeirão borbulhando (esquerda, no chão) ----
+  const iron = ramp('#6a6a92')
+  // fogo embaixo
+  flame(g, 16, 61, 3, 6, ph, 0.1); flame(g, 24, 61, 3, 5, ph, 0.5); flame(g, 20, 61, 3, 7, ph, 0.8)
+  g.rect(8, 60, 32, 61, hex('#2a2038'))
+  g.poly([[9, 50], [31, 50], [33, 56], [29, 60], [11, 60], [7, 56]], iron[1])
+  g.poly([[10, 51], [20, 51], [20, 59], [12, 59], [9, 56]], iron[2])
+  hline(g, 8, 32, 50, iron[3]); hline(g, 8, 32, 49, iron[0])
+  g.rect(10, 48, 30, 49, hex('#3ad8a0')); hline(g, 12, 28, 48, hex('#9af8d0'))
+  for (let k = 0; k < 4; k++) {
+    const pp = (ph + k * 0.25) % 1
+    const bx = 13 + k * 5 + Math.round(Math.sin((pp + k) * TAU) * 1), by = 48 - pp * 9
+    if (pp < 0.85) { g.pset(bx, by, pp < 0.5 ? hex('#9af8d0') : hex('#3ad8a0')); if (pp < 0.3) g.pset(bx + 1, by, hex('#3ad8a0')) }
+  }
+  // fumaça verde suave
+  for (let k = 0; k < 3; k++) { const pp = (ph + k / 3) % 1; if (pp < 0.9) g.pset(18 + k * 3 + Math.round(Math.sin((pp * 1.5 + k) * TAU) * 2), 44 - pp * 18, pp < 0.5 ? hex('#6fc7a0') : hex('#2f6e6e')) }
+
+  // ---- mesinha com orbe de cristal ----
+  const tb = ramp('#6a4630')
+  shRect(g, 118, 52, 134, 56, tb); g.rect(122, 56, 124, 62, tb[1]); g.rect(129, 56, 131, 62, tb[1]); px(g, [[119, 52]], tb[3])
+  const pulse = 0.5 + 0.5 * Math.sin(ph * TAU)
+  const oc = pulse > 0.5 ? hex('#a8e8ff') : hex('#6fc3ff')
+  g.rect(123, 49, 129, 51, brass[1]); hline(g, 123, 129, 49, brass[3])
+  g.ring(126, 44, 4, 1, hex('#3a79d8'), 1); g.ring(126, 44, 3, 1, oc, 1); g.ring(126, 44, 2, 1, oc, 1); g.ring(126, 44, 1, 1, hex('#ffffff'), 1)
+  px(g, [[124, 42]], hex('#ffffff'))
+  if (pulse > 0.8) px(g, [[126, 38], [126, 39]], hex('#7fd0ff'))
+  // pergaminho
+  g.rect(133, 50, 139, 52, hex('#e6dcc0')); hline(g, 133, 139, 50, hex('#fff6d8')); px(g, [[132, 51], [140, 51]], hex('#bfb28a'))
+
+  // ---- estandarte TS (centro-direita, acima da cabeça do mago) ----
+  vline(g, 72, 4, 5, hex('#8a8090')); vline(g, 92, 4, 5, hex('#8a8090')); hline(g, 70, 94, 5, brass[2])
+  g.rect(71, 6, 93, 16, hex('#2559b0')); vline(g, 71, 6, 15, hex('#3178c6')); vline(g, 93, 6, 15, hex('#173a7a'))
+  g.poly([[71, 16], [94, 16], [94, 18], [82.5, 21], [71, 18]], hex('#2559b0'))
+  text(g, 76, 8, 'TS', hex('#fff3b0'), 1, hex('#173a7a'))
+  hline(g, 72, 92, 7, hex('#f4cf5d'))
+
+  // ---- chão e círculo rúnico fixo ----
   L.floorTiles(g, 58, [hex('#1b1840'), hex('#2a2660'), hex('#352f78')], 20, 7)
-  // círculo rúnico fixo no chão (apagado)
   const rc = hex('#4a44a8')
   g.ring(82, 70, 40, 1, rc, 0.9, 0.22)
   g.ring(82, 70, 26, 1, rc, 0.8, 0.22)
-  // tochas
-  for (const [tx, side] of [[46, 0], [118, 1]]) {
-    shRect(g, tx, 50, tx + 3, 60, ramp('#5a4a8a'))
-    const fl = Math.sin((t * 4 + side * 0.5) * Math.PI * 2)
-    const h = 3 + Math.round(fl)
-    g.poly([[tx - 1, 50], [tx + 4, 50], [tx + 3, 50 - h - 2], [tx + 1.5, 50 - h - 5], [tx, 50 - h - 2]], hex('#ff8a2b'))
-    g.poly([[tx + 0.5, 50], [tx + 3, 50], [tx + 1.5, 50 - h - 1]], hex('#ffe27a'))
-  }
+  const glow = 0.5 + 0.5 * Math.sin(ph * TAU)
+  for (let i = 0; i < 6; i++) { const an = i / 6 * TAU; g.pset(82 + Math.cos(an) * 33, 70 + Math.sin(an) * 33 * 0.22, (i + Math.round(ph * 6)) % 6 === 0 ? hex('#7fd0ff') : rc) }
+  void glow
 }
 
 // círculo de runas atrás do mago: cresce e gira

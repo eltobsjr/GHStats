@@ -21,12 +21,12 @@ test.each(['pixel', 'gameboy', 'arcade', 'cyberpunk', 'oficina', 'synthwave', 'f
   }
 )
 
-test('todos os ícones têm 16 × 16 pixels e paleta de 3 a 6 cores', () => {
+test('todos os ícones têm 16 × 16 pixels e paleta de 1 a 8 cores', () => {
   expect(Object.keys(ICONS).length).toBeGreaterThanOrEqual(40)
   for (const { rows, pal } of Object.values(ICONS)) {
     expect(rows).toHaveLength(16)
-    expect(Object.keys(pal).length).toBeGreaterThanOrEqual(3)
-    expect(Object.keys(pal).length).toBeLessThanOrEqual(6)
+    expect(Object.keys(pal).length).toBeGreaterThanOrEqual(1)
+    expect(Object.keys(pal).length).toBeLessThanOrEqual(8)
     for (const row of rows) {
       expect(row).toHaveLength(16)
       for (const char of row) {

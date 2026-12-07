@@ -1,0 +1,393 @@
+const icon = require('./pixel-icon')
+
+module.exports = {
+  bruno: icon('Bruno', 'f2a65a 8a5a2b 1c1c1c fff1dc', `
+    .bb..........bb.
+    bbbb........bbbb
+    bbbbaaaaaaaabbbb
+    bbbaaaaaaaaaabbb
+    bbbaaaaaaaaaabbb
+    .bbaacaaaacaabb.
+    .bbaaaaaaaaaabb.
+    ..baaaaaaaaaab..
+    ..baaaddddaaab..
+    ...aaadddddaa...
+    ...aaaaccaaaa...
+    ....aaaccaaa....
+    .....aaaaaa.....
+  `, 'BRUNO'),
+  clarity: icon('Clarity', '0072a3 6ac0ea ffffff 004a70', `
+    .......aa.......
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaabbbbaaaa..
+    .aaabbccccbbaaa.
+    .aabbccddccbbaa.
+    .aabbcddddcbbaa.
+    .aabbcddddcbbaa.
+    .aabbccddccbbaa.
+    .aaabbccccbbaaa.
+    ..aaaabbbbaaaa..
+    ...aaaaaaaaaa...
+    .....aaaaaa.....
+    .......aa.......
+  `, 'CLARITY'),
+  cordova: icon('Cordova', '2f3e46 e8f1f5 4cc2e4', `
+    .......aa.......
+    .....aaaaaa.....
+    ...aabbbbbbaa...
+    .aabbbbbbbbbbaa.
+    .abbbbaaaabbbba.
+    .abbbaaccaaabba.
+    .abbbaccccaabba.
+    .abbbaccccaabba.
+    .abbbaaccaaabba.
+    .abbbbaaaabbbba.
+    .aabbbbbbbbbbaa.
+    ...aabbbbbbaa...
+    .....aaaaaa.....
+    .......aa.......
+  `, 'CORDOVA'),
+  fish: icon('Fish', '4a90e2 2a5fa8 ffffff 1c1c1c', `
+    .....aaaaa......
+    ...aaaaaaaaa..a.
+    ..aaaaaaaaaaa.aa
+    .aaaaaaaaaaaaaaa
+    .aaaacdaaaaaaaaa
+    .aaaaddabaaaaaaa
+    .aaaaaaabaaaaaaa
+    .aaaaaaabaaaaaaa
+    ..aaaaaaaaaaaaaa
+    ...aaaaabaaa.aa.
+    .....bbbb....a..
+  `, 'FISH'),
+  feathersjs: icon('FeathersJS', '5ee0c9 1f6f66 c9fff6', `
+    ............aaa.
+    ..........aaaaaa
+    ........aaaaaaaa
+    .......aaaaaaaa.
+    ......aaaaaaaaa.
+    .....aaacaaaaa..
+    ....aaaabaaaaa..
+    ...aaaaabaaaa...
+    ..aaaaabaaaa....
+    .aaaaabaaaa.....
+    .aaaabaaaa......
+    ..aabbaa........
+    .bbbb...........
+    bb..............
+  `, 'FEATHERS'),
+  gardener: icon('Gardener', '4caf50 2e7d32 8d5a2b 5b3a1a c8f0ca', `
+    ..........aaa...
+    ....aaa..aaaaa..
+    ...aaaaaaabaaa..
+    ..aaaaaaabaaa...
+    ..aabaaaabaa....
+    ...abaaaabb.....
+    .....bbbb.......
+    ......bb........
+    ......bb........
+    ......bb........
+    ...cccccccc.....
+    ..cccccccccc....
+    ..dcccccccc.d...
+    ...dddddddd.....
+  `, 'GARDENER'),
+  gitbook: icon('GitBook', '346ddb 1f3f8a ffffff c7d7ff', `
+    .aaaaaaaaaaaaaa.
+    .abbbbbaabbbbba.
+    .abccccaabccccba
+    .abbbbbaabbbbba.
+    .abcccbaabcccba.
+    .abbbbbaabbbbba.
+    .abccccaabccccba
+    .abbbbbaabbbbba.
+    .abcbbbaabcbbba.
+    .abbbbbaabbbbba.
+    .aaaaaaaaaaaaaa.
+    ..aaaaaaaaaaaa..
+  `, 'GITBOOK'),
+  gnuradio: icon('GNU Radio', '1a3a5c 3fa7ff ffd23f 0b1e33', `
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaaaaaaaa..
+    .aaaaaaaaaaaaaa.
+    .aaaacccaaaaaaa.
+    .aaacaaacaaaaaa.
+    .aacaaaaacaaaaa.
+    .acaaaaaaacaaaaa
+    acaaaaaaaaacaaca
+    aaaaaaaaaaaacaca
+    .aaaaaaaaaaaccc.
+    .aaaaaaaaaaaaaa.
+    ..aaaaaaaaaaaa..
+    ...aaaaaaaaaa...
+    .....aaaaaa.....
+  `, 'GNURADIO'),
+  duckdb: icon('DuckDB', 'fff000 1a1a1a ff9d00 ffffff', `
+    bbbbbbbbbbbbbbbb
+    bbbbbbbbbbbbbbbb
+    bbbbbbaaaabbbbbb
+    bbbbbaaaaaabbbbb
+    bbbbaaaaaaaabbbb
+    bbbbaaabaaaabbbb
+    bbaaaaaaaaaabbbb
+    baaaaaaaaaaabbbb
+    bcccaaaaaaaabbbb
+    bbbbbaaaaaabbbbb
+    bbbbbbaaaaabbbbb
+    bbbbbbbaaabbbbbb
+    bbbbbbbbbbbbbbbb
+    bbbbbbbbbbbbbbbb
+  `, 'DUCKDB'),
+  nixos: icon('NixOS', '5277c3 7ebae4', `
+    .....aa....bb...
+    .....aa....bb...
+    ......aa..bb....
+    ......aa..bb....
+    .......aabb.....
+    .......aabb.....
+    bbbbbbbbaaaaaaaa
+    bbbbbbbbaaaaaaaa
+    .......bbaa.....
+    .......bbaa.....
+    ......bb..aa....
+    ......bb..aa....
+    .....bb....aa...
+    .....bb....aa...
+  `, 'NIXOS'),
+  opensuse: icon('openSUSE', '73ba25 2d5a0f ffffff 1c1c1c', `
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaaaaaaaa..
+    .aaaaaccccaaaaa.
+    .aaaaccddccaaaa.
+    aaaaaccddccaaaaa
+    aaaaaaccccaaaaaa
+    aaaaaaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    .aaaaabbbbbbaaa.
+    .aaaabaaaaaabaa.
+    .aaaabaabbaabaa.
+    ..aaabaabaabaa..
+    ...aaabbbbaaa...
+  `, 'OPENSUSE'),
+  nats: icon('NATS', '375c93 36a552 ffffff', `
+    .......aa.......
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaaaaaaaa..
+    .aabbbaaaaabbba.
+    .aabbbbaaaabbba.
+    .aabbbbbaaabbba.
+    .aabbabbbaabbba.
+    .aabbaabbbabbba.
+    .aabbaaabbbbbba.
+    ..aabbaaaabbbba.
+    ...aaaaaaaabbaa.
+    .....aaaaaa.....
+    .......aa.......
+  `, 'NATS'),
+  nomad: icon('Nomad', '00ca8e 025e45 ffffff', `
+    .......aa.......
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaacaaaaa..
+    .aaaaaaaccaaaaa.
+    .aaaaaaacccaaaa.
+    .aaaaaaccccccaa.
+    .aaaacccccccaaa.
+    .aaaaaaccccaaaa.
+    .aaaaaaaccaaaaa.
+    ..aaaaaaacaaaa..
+    ...aaaaaaaaaa...
+    .....aaaaaa.....
+    .......aa.......
+  `, 'NOMAD'),
+  odin: icon('Odin', '3882d2 14325c ffffff', `
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaaaaaaaa..
+    .aaaaa....aaaaa.
+    .aaa........aaa.
+    aaaa...cc...aaaa
+    aaa...cccc...aaa
+    aaa...cccc...aaa
+    aaaa...cc...aaaa
+    .aaa........aaa.
+    .aaaaa....aaaaa.
+    ..aaaaaaaaaaaa..
+    ...aaaaaaaaaa...
+    .....aaaaaa.....
+  `, 'ODIN'),
+  ohmyzsh: icon('Oh My Zsh', '1e2430 ff5f56 ffbd2e 27c93f 4ec9f0 f2f2f2', `
+    aaaaaaaaaaaaaaaa
+    abbcdaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    aeeaaaaaaaaaaaaa
+    aaeeaaffffaaaaaa
+    aaaeeaaaaaaaaaaa
+    aaeeaaaaaaaaaaaa
+    aeeaaaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    aaaaaffffaaffaaa
+    aaaaaaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+  `, 'OH MY ZS'),
+  oauth: icon('OAuth', 'f5b301 b87800 2b2b2b', `
+    ...aaaaaa.......
+    ..aaaaaaaa......
+    .aaabbbbaaa.....
+    .aab....baa.....
+    .aab..c.baa.....
+    .aab....baa.....
+    .aaabbbbaaa.....
+    ..aaaaaaaaa.....
+    ....bbaaaaa.....
+    .....bbaa.......
+    ......aaaaa.....
+    .......aa.......
+    ......aaaaa.....
+    .......aa.......
+  `, 'OAUTH'),
+  okta: icon('Okta', '007dc1 00297a ffffff', `
+    .....aaaaaa.....
+    ...aaaaaaaaaa...
+    ..aaaaaaaaaaaa..
+    .aaaaaa..aaaaaa.
+    .aaaa......aaaa.
+    aaaaa......aaaaa
+    aaaa........aaaa
+    aaaa........aaaa
+    aaaaa......aaaaa
+    .aaaa......aaaa.
+    .aaaaaa..aaaaaa.
+    ..aaaaaaaaaaaa..
+    ...aaaaaaaaaa...
+    .....aaaaaa.....
+  `, 'OKTA'),
+  ngrok: icon('ngrok', '4f5bff 1f1e37 ffffff', `
+    ....aaaaaaaa....
+    ..aaaaaaaaaaaa..
+    .aaaaaaaaaaaaaa.
+    .aaaaa....aaaaa.
+    aaaaa......aaaaa
+    aaaa........aaaa
+    aaaa...cc...aaaa
+    aaaa..cccc..aaaa
+    aaaa...cc...aaaa
+    aaaa........aaaa
+    aaaa........aaaa
+    aaaa........aaaa
+    aaaa........aaaa
+    bbbb........bbbb
+  `, 'NGROK'),
+  nano: icon('GNU nano', '1f2933 e8e8e8 4ec9f0 7b8794', `
+    bbbbbbbbbbbbbbbb
+    bbbbbbbbbbbbbbbb
+    aaaaaaaaaaaaaaaa
+    acccccaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    acccccccccaaaaaa
+    aaaaaaaaaaaaaaaa
+    addddddcccaaaaaa
+    aaaaaaaaaaaaaaaa
+    acccccccccccaaaa
+    aaaaaabaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    bdbbbdbbbdbbbdbb
+    bbbbbbbbbbbbbbbb
+  `, 'GNU NANO'),
+  nhibernate: icon('NHibernate', '8a5a2b c58b4e 1c1c1c fff1dc 8ecbff', `
+    .aa..........aa.
+    aaaa........aaaa
+    aabaaaaaaaaaabaa
+    .aabbaaaaaabbaa.
+    .aaaaaaaaaaaaaa.
+    .aacccaaaaccaaa.
+    .aaaaaaaaaaaaaa.
+    .aaaaaabbaaaaaa.
+    ..aaaabbbbaaaa.e
+    ...aaaaccaaaee..
+    ....aaaaaa..e...
+    .....aaaa..eee..
+  `, 'NHIBERNA'),
+  jwt: icon('JWT', 'fb015b d63aff 00f2e6 00b9f1 ffffff', `
+    ......aaaa......
+    ......aaaa......
+    ......bbbb......
+    ....bbbbbbbb....
+    ..bbbbbbbbbbbb..
+    ..cccccccccccc..
+    ....cccccccc....
+    ......cccc......
+    ......dddd......
+    ....dddddddd....
+    ..dddddddddddd..
+    ..dddddddddddd..
+    ....dddddddd....
+    ......dddd......
+  `, 'JWT'),
+  mobx: icon('MobX', 'e86b3b 9c3a15 ffffff 3b1a0a', `
+    ................
+    .....aaaaaa.....
+    ..aaaaaaaaaaaa..
+    .aaaaaccccaaaaa.
+    aaaaaccddccaaaaa
+    aaaaccddddccaaaa
+    aaaaccddddccaaaa
+    aaaaaccddccaaaaa
+    .aaaaaccccaaaaa.
+    ..aaaaaaaaaaaa..
+    .....aaaaaa.....
+  `, 'MobX'),
+  libgdx: icon('libGDX', 'e44c42 8a2019 ffffff 2b2b2b', `
+    ..aaaaaaaaaaaa..
+    .aaaaaaaaaaaaaa.
+    aaaaaaaaaaaaaaaa
+    aaaabaaaaaaaaaaa
+    aaaabaaaaaadaaaa
+    aabbbbbaaadadaaa
+    aaaabaaaaaadaaaa
+    aaaabaaaaaaaaaaa
+    aaaaaaaaaaaaaaaa
+    .aaaaaaaaaaaaaa.
+    .aaaaa....aaaaa.
+    ..aaa......aaa..
+  `, 'libGDX'),
+  k3s: icon('K3s', 'ffc61c b88a00 1c1c1c', `
+    .......aa.......
+    .......aa.......
+    ..a..aaaaaa..a..
+    ...aaaaaaaaaa...
+    ...aaa.aa.aaa...
+    ..aaa..aa..aaa..
+    .aaa...aa...aaa.
+    aaaaaabbbbaaaaaa
+    aaaaaabbbbaaaaaa
+    .aaa...aa...aaa.
+    ..aaa..aa..aaa..
+    ...aaa.aa.aaa...
+    ...aaaaaaaaaa...
+    ..a..aaaaaa..a..
+    .......aa.......
+    .......aa.......
+  `, 'K3s'),
+  llvm: icon('LLVM', 'c8102e 7a0a1c ffffff 1a1a1a', `
+    ..........aa....
+    .........aaa....
+    ........aaaa....
+    ...aaaaaaaaaa.a.
+    ..aaaaaaaaaaaaa.
+    .aaaaaaacaaaaaaa
+    aaaaaaaadaaaaaaa
+    aaaaaaaaaaaaaaa.
+    aaaaaaaaaaaaaa..
+    caacaacaaaaaa...
+    .bbbbbbbbbbb....
+    .bcbcbbbbbb.....
+    ..bbbbbbb.......
+  `, 'LLVM'),
+}
