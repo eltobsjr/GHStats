@@ -53,6 +53,40 @@ if (!html.includes('rpg-hud')) {
   const k = html.indexOf('<button type="button" role="tab" id="tab-sobre"')
   html = html.slice(0, k) + btn + html.slice(k)
 }
+
+// 3) treemap com a MESMA proporção do cenário + faixa (165x104): as duas colunas ficam sempre da mesma altura, sem vão.
+const LANGS = [['TypeScript', 29.2, '#3178c6'], ['JavaScript', 27.3, '#f1e05a'], ['Python', 26.4, '#3572A5'], ['HTML', 11.6, '#e34c26'], ['CSS', 3.5, '#563d7c'], ['Shell', 1.9, '#89e051']]
+function treemap() {
+  const px = new Px(165, 104)
+  px.card('LINGUAGENS', { accent: PAL.cyan, right: 'TREEMAP' })
+  const rects = []
+  const split = (items, x, y, w, h, vert) => {
+    if (items.length === 1) return rects.push({ it: items[0], x, y, w, h })
+    const f = items[0][1] / items.reduce((s, i) => s + i[1], 0)
+    if (vert) { const ww = Math.round(w * f); rects.push({ it: items[0], x, y, w: ww, h }); split(items.slice(1), x + ww, y, w - ww, h, !vert) }
+    else { const hh = Math.round(h * f); rects.push({ it: items[0], x, y, w, h: hh }); split(items.slice(1), x, y + hh, w, h - hh, !vert) }
+  }
+  split(LANGS, 8, 21, 149, 58, true)
+  for (const r of rects) {
+    px.rect(r.x, r.y, r.w, r.h, PAL.line); px.rect(r.x + 1, r.y + 1, r.w - 2, r.h - 2, r.it[2])
+    px.rect(r.x + 1, r.y + 1, r.w - 2, 1, 'rgba(255,255,255,.4)'); px.rect(r.x + 1, r.y + r.h - 2, r.w - 2, 1, 'rgba(0,0,0,.28)')
+    if (r.w > 26 && r.h > 12) px.text(r.x + 3, r.y + 3, r.it[0].toUpperCase().slice(0, Math.floor((r.w - 4) / 4)), '#101020', 1)
+    if (r.w > 26 && r.h > 20) px.text(r.x + 3, r.y + 10, Math.round(r.it[1]) + '%', '#101020', 1)
+  }
+  const ABBR = { TypeScript: 'TS', JavaScript: 'JS', Python: 'PY', HTML: 'HTML', CSS: 'CSS', Shell: 'SH' }
+  LANGS.forEach(([name, pct, color], i) => {
+    const x = 8 + (i % 3) * 50, y = 85 + Math.floor(i / 3) * 9, ab = ABBR[name]
+    px.rect(x, y, 3, 3, color); px.text(x + 5, y - 1, ab, PAL.text, 1); px.text(x + 5 + px.tw(ab) + 3, y - 1, String(pct).replace('.', ',') + '%', PAL.sub, 1)
+  })
+  return px.svg('class="svg-card tm16" role="img" aria-label="Treemap de linguagens do perfil: TypeScript 29,2%, JavaScript 27,3%, Python 26,4%, HTML 11,6%, CSS 3,5%, Shell 1,9%"')
+}
+if (!html.includes('tm16')) {
+  const a = html.indexOf('<figure class="profile-feature profile-treemap">')
+  if (a < 0) throw new Error('treemap não encontrado')
+  const b = html.indexOf('</figure>', a) + '</figure>'.length
+  html = html.slice(0, a) + '<figure class="profile-feature profile-treemap"><figcaption>Top Languages</figcaption>' + treemap() + '</figure>' + html.slice(b)
+  html = html.replace('</style>', '.profile-treemap svg.tm16{width:100%!important;max-width:none!important;height:auto!important;object-fit:fill!important;display:block}\n</style>')
+}
 const DARK = '.profile-rpg svg.rpg-hud{width:100%!important;max-width:none!important;height:auto!important;object-fit:fill!important}/*dark*/.profile-cards.exact-pair{align-items:start!important}.profile-feature{background:#080b22!important;border-color:#3a49b0!important}.profile-feature p,.profile-feature figcaption{background:#0c1030!important}.exact-mock,.mock{background:#070a1f!important}.profile-rpg .pxa,.profile-rpg .rpg-hud{display:block;margin:0}.profile-rpg .rpg-hud{margin-top:-1px}.fichabox{justify-content:flex-start!important;background:#080b22!important}.tool-window{background:#060920!important}\n'
 if (!html.includes('/*dark*/')) html = html.replace('</style>', DARK + '</style>')
 fs.writeFileSync(FILE, html)
