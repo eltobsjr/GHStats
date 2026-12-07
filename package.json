@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "test": "jest",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "site": "node scripts/site-data.js",
+    "showcases": "node design/gen/build.js && node design/gen/page.js && node design/gen/themes-page.js"
   },
   "devDependencies": {
     "jest": "^29.7.0"

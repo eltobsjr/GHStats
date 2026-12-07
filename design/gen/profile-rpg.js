@@ -6,7 +6,7 @@ const { Px, PAL, shade } = require('./pxui')
 const RD = require('./radar')
 const ctx = require('./themes/context')
 
-const FILE = path.join(__dirname, '..', '..', 'proposta-perfil-16bit.html')
+const FILE = path.join(__dirname, '..', '..', 'arquivos-locais', 'proposta-perfil-16bit.html')
 const t = ctx.team[0]
 const level = 21, base = level * level * 100, next = (level + 1) ** 2 * 100
 const m = { cls: t.cls, name: t.char.name, lang: t.lang, level, xp: Math.round(base + 0.62 * (next - base)), color: ctx.LC[t.lang] || t.char.color, stats: t.stats }

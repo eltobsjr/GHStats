@@ -6,3 +6,6 @@ coverage/
 .mcp.json
 public/
 assets/sprites/
+
+# Arquivos pessoais do dono (fotos, retratos, rascunhos); ficam só na máquina
+arquivos-locais/

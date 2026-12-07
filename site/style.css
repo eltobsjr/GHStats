@@ -23,7 +23,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:var(--muted);text-decoration
 .themes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
 .themes button,.seg button{font:700 12px var(--mono);color:var(--muted);background:var(--panel);border:2px solid var(--edge2);padding:7px 10px;cursor:pointer}
 .themes button[aria-checked=true],.seg button[aria-checked=true]{background:var(--edge);color:#fff;border-color:var(--light)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
+.grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:16px}
 .card{margin:0;background:var(--panel);border:2px solid var(--edge2);display:flex;flex-direction:column;min-width:0}
 .card figcaption{padding:10px 12px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--cyan);display:flex;justify-content:space-between;gap:8px}
 .card img{display:block;width:100%;height:auto;background:#0b0e24}

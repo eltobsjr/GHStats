@@ -236,5 +236,5 @@ ${stackCards[0]}</div>
 document.getElementById('pz').onclick=function(){document.body.classList.toggle('paused');this.textContent=document.body.classList.contains('paused')?'Retomar animações':'Pausar animações'}
 document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){document.querySelectorAll('.tab,.tabbody').forEach(function(e){e.classList.remove('on')});b.classList.add('on');document.querySelector('[data-body="'+b.dataset.tab+'"]').classList.add('on')}})
 </script></body></html>`
-fs.writeFileSync(path.join(ROOT, 'proposta-visual.html'), html.replace(/[ \t]+$/gm, ''))
+fs.writeFileSync(path.join(ROOT, 'site', 'proposta-visual.html'), html.replace(/[ \t]+$/gm, ''))
 console.log('proposta-visual.html', Math.round(html.length / 1024) + 'KB', 'chars:', rosterIds.join(','), 'party:', team.map(t => t.lang + ':' + t.cls + ':L' + t.level).join(' '))

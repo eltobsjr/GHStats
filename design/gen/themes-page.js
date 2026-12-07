@@ -113,7 +113,7 @@ setInterval(function(){if(on){try{sessionStorage.setItem('ghs-y',String(window.s
 })();
 </script></body></html>`
 
-const out = path.join(ROOT, 'proposta-temas.html')
+const out = path.join(ROOT, 'site', 'proposta-temas.html')
 const tmp = out + '.tmp-' + process.pid
 fs.writeFileSync(tmp, html.replace(/[ \t]+$/gm, ''))
 fs.renameSync(tmp, out)

@@ -1,198 +1,99 @@
 # GHStats
 
-Cards SVG com estatísticas do GitHub para usar no seu README. O projeto inclui 13 endpoints de cards, 321 ícones de tecnologias em pixel art e dois mostruários interativos do redesign.
+Cards em pixel art para o README do seu perfil do GitHub: um personagem de programador que sobe de nível com o seu código, gráficos de linguagens, atividade, carrossel de tecnologias e 8 temas. Cada card é uma imagem SVG; é só colar no README.
 
-## Uso
+**Site e laboratório (monte o seu README arrastando os cards): https://gh-stats-ruddy.vercel.app**
 
-Troque `SEU_USERNAME` pelo seu usuário do GitHub. Para usar a paleta 16-bit Azul, passe `theme=pixel`.
+## Uso rápido
+
+Troque `SEU_USUARIO` pelo seu usuário do GitHub.
 
 ```markdown
-![Estatísticas do GitHub](https://gh-stats-ruddy.vercel.app/api/stats?user=SEU_USERNAME&theme=pixel)
+![Coding RPG](https://gh-stats-ruddy.vercel.app/api/rpg?user=SEU_USUARIO&theme=pixel)
 ```
 
-## Temas
+Lado a lado (o GitHub não tem colunas, então use duas imagens de 49%):
 
-| Família | Valores de `theme` |
+```html
+<p align="center">
+  <img src="https://gh-stats-ruddy.vercel.app/api/rpg?user=SEU_USUARIO&theme=pixel" width="49%" alt="Coding RPG" />
+  <img src="https://gh-stats-ruddy.vercel.app/api/langs?user=SEU_USUARIO&type=treemap&shape=tall&theme=pixel" width="49%" alt="Linguagens" />
+</p>
+```
+
+## Endpoints
+
+| Endpoint | O que mostra |
 |---|---|
-| Temas clássicos | `dark`, `light`, `dracula`, `radical`, `tokyonight` |
-| Temas em pixel art | `pixel` (16-bit Azul), `gameboy`, `arcade` |
-| Outros temas do redesign | `cyberpunk`, `oficina`, `synthwave`, `floresta`, `papel` |
+| `/api/rpg` | Coding RPG: personagem animado da sua linguagem principal, classe, nível e XP. `view=party` (4 personagens na fogueira) e `view=sheet` (ficha com radar) |
+| `/api/langs` | Linguagens. `type=donut` (padrão), `bars`, `stack`, `waffle`, `treemap`; `shape=tall` deixa o treemap com a mesma altura do RPG |
+| `/api/stack` | Tech Stack: ícones de tecnologias. `items=java,python`, `marquee=1` (carrossel infinito), `labels=1`, `cols=1..8`, `title` |
+| `/api/stats` | Estrelas, commits, seguidores e repositórios |
+| `/api/repos` | Top repositórios |
+| `/api/streak` | Sequência de dias com contribuição |
+| `/api/heatmap` | Heatmap de contribuições |
+| `/api/activity` | Últimos 12 meses |
+| `/api/hours` | Horários em que você programa |
+| `/api/nocturnal` | Night Owl |
+| `/api/mood` | Commit Mood |
+| `/api/dna` | Developer DNA |
+| `/api/graveyard` | Project Graveyard |
 
-Os endpoints de estatísticas usam a paleta selecionada. O mostruário exibe composições próprias por tema, com 19 cards e variações em cada uma das oito abas. O Tech Stack tem renderização específica nesses oito temas.
+## Parâmetros comuns
+
+| Parâmetro | Valores |
+|---|---|
+| `user` | usuário do GitHub (obrigatório) |
+| `theme` | `pixel` (16-bit, padrão), `gameboy`, `arcade`, `cyberpunk`, `oficina`, `synthwave`, `floresta`, `papel` |
+| `demo=1` | usa dados de exemplo e não consulta o GitHub (ótimo para prévias, não gasta a cota da API) |
+
+Os nomes de tema antigos (`dark`, `light`, `dracula`, `radical`, `tokyonight`) continuam funcionando e apontam para o tema `pixel`, para não quebrar READMEs que já usam a ferramenta.
+
+Todos os cards têm 495 px de largura (`viewBox`), então se ajustam a qualquer `width` no README.
+
+## Tech Stack: 732 ícones
+
+Ícones em pixel art 16×16 desenhados dentro da ferramenta (nada de CDN), cobrindo todo o catálogo do [devicon](https://devicon.dev). Os 321 primeiros foram desenhados à mão; os demais são monogramas e selos na cor da marca e podem ganhar símbolos próprios com o tempo. Nomes alternativos do devicon (por exemplo `tailwindcss`) funcionam como apelido.
+
+```markdown
+![Tech Stack](https://gh-stats-ruddy.vercel.app/api/stack?user=SEU_USUARIO&items=java,spring,python,react,docker&marquee=1&theme=pixel)
+```
+
+Para ver todos e copiar a chave, use a busca do [site](https://gh-stats-ruddy.vercel.app/#icones). Sem `items`, o card usa as linguagens dos seus repositórios.
 
 ## Mostruários
 
-Abra os arquivos HTML em um navegador a partir de um clone do repositório.
+- [Todos os cards em todos os temas](https://gh-stats-ruddy.vercel.app/proposta-temas.html): uma aba por tema, 19 cards cada.
+- [Proposta visual](https://gh-stats-ruddy.vercel.app/proposta-visual.html): personagens, party, ficha com radar e galeria de ícones.
 
-- [Proposta visual](proposta-visual.html) — comparações dos cards, dez personagens animados em cenários próprios, party com quatro integrantes, ficha com radar e galeria de ícones.
-- [Proposta por tema](proposta-temas.html) — oito abas com 19 cards e variações em cada tema, além da galeria de ícones que segue a aba selecionada.
-- [Prévia dos endpoints](preview.html) — saída dos cards SVG com dados fictícios.
+## Estrutura do repositório
 
-Os mostruários usam dados fictícios. No desenho de Linguagens, há rosca, barras, faixa de 100%, waffle e treemap. O endpoint `/api/langs` atual publica a rosca. A party, a ficha e os novos sprites com três segundos entre ações estão no mostruário, enquanto `/api/rpg` publica o avatar individual com nível e XP.
-
-> Os exemplos abaixo apontam para o domínio de produção. A disponibilidade das páginas e rotas novas depende do deploy do commit correspondente na Vercel.
-
----
-
-## Cards
-
-### Top Linguagens — Gráfico de Distribuição
-Donut chart com distribuição percentual das linguagens mais usadas.
-
-![Langs](https://gh-stats-ruddy.vercel.app/api/langs?user=eltobsjr&theme=dark)
-
-```markdown
-![Langs](https://gh-stats-ruddy.vercel.app/api/langs?user=SEU_USERNAME&theme=dark)
+```
+api/            12 funções da Vercel (o plano gratuito aceita no máximo 12), cada uma delega para lib/endpoint.js
+lib/            motor: endpoint, cards, temas, dados do GitHub (lib/data), modo demo, party/RPG
+design/gen/     geradores de pixel art: temas, ícones (icons/), personagens (chars/), UI 16-bit
+design/vendor/  núcleo Codixel incluído no projeto
+design/assets/  arte de apoio (cobrinha 16-bit)
+site/           site estático da Vercel (landing, laboratório, mostruários)
+scripts/        gerador de site/data.json
+tests/          testes (Jest)
 ```
 
----
-
-### Stats Gerais
-![Stats](https://gh-stats-ruddy.vercel.app/api/stats?user=eltobsjr&theme=dark)
-
-```markdown
-![Stats](https://gh-stats-ruddy.vercel.app/api/stats?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Top Repositórios
-![Repos](https://gh-stats-ruddy.vercel.app/api/repos?user=eltobsjr&theme=dark)
-
-```markdown
-![Repos](https://gh-stats-ruddy.vercel.app/api/repos?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Heatmap de Contribuições
-![Heatmap](https://gh-stats-ruddy.vercel.app/api/heatmap?user=eltobsjr&theme=dark)
-
-```markdown
-![Heatmap](https://gh-stats-ruddy.vercel.app/api/heatmap?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Streak de Commits
-> Requer `GITHUB_TOKEN`
-
-![Streak](https://gh-stats-ruddy.vercel.app/api/streak?user=eltobsjr&theme=dark)
-
-```markdown
-![Streak](https://gh-stats-ruddy.vercel.app/api/streak?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Horários de Código
-> Requer `GITHUB_TOKEN`
-
-![Hours](https://gh-stats-ruddy.vercel.app/api/hours?user=eltobsjr&theme=dark)
-
-```markdown
-![Hours](https://gh-stats-ruddy.vercel.app/api/hours?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Mood dos Commits
-![Mood](https://gh-stats-ruddy.vercel.app/api/mood?user=eltobsjr&theme=dark)
-
-```markdown
-![Mood](https://gh-stats-ruddy.vercel.app/api/mood?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Developer DNA
-![DNA](https://gh-stats-ruddy.vercel.app/api/dna?user=eltobsjr&theme=dark)
-
-```markdown
-![DNA](https://gh-stats-ruddy.vercel.app/api/dna?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Coding RPG
-![RPG](https://gh-stats-ruddy.vercel.app/api/rpg?user=eltobsjr&theme=dark)
-
-```markdown
-![RPG](https://gh-stats-ruddy.vercel.app/api/rpg?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Night Owl Stats
-> Requer `GITHUB_TOKEN`
-
-![Night Owl](https://gh-stats-ruddy.vercel.app/api/nocturnal?user=eltobsjr&theme=dark)
-
-```markdown
-![Night Owl](https://gh-stats-ruddy.vercel.app/api/nocturnal?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Project Graveyard
-![Graveyard](https://gh-stats-ruddy.vercel.app/api/graveyard?user=eltobsjr&theme=dark)
-
-```markdown
-![Graveyard](https://gh-stats-ruddy.vercel.app/api/graveyard?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Activity — Gráfico de Linha
-> Requer `GITHUB_TOKEN`
-
-Contribuições dos últimos 12 meses como gráfico de área.
-
-![Activity](https://gh-stats-ruddy.vercel.app/api/activity?user=eltobsjr&theme=dark)
-
-```markdown
-![Activity](https://gh-stats-ruddy.vercel.app/api/activity?user=SEU_USERNAME&theme=dark)
-```
-
----
-
-### Tech Stack
-
-Grade SVG de tecnologias com **321 ícones embutidos**. Os ícones ficam no próprio card, sem requisições a um CDN para carregá-los.
-
-```md
-![Tech Stack](https://gh-stats-ruddy.vercel.app/api/stack?user=SEU_USERNAME&items=java,spring,python&theme=pixel&labels=1&cols=8)
-```
-
-Sem `items`, o card usa as linguagens principais dos seus repositórios próprios. Use `labels=1` para mostrar rótulos, `cols` de 1 a 8 para ajustar a grade e `title` para definir o título. O card aceita `pixel` (padrão), `gameboy`, `arcade`, `cyberpunk`, `oficina`, `synthwave`, `floresta` e `papel`.
-
-Exemplos de chaves. Para navegar pelas 321 tecnologias, consulte a galeria no [mostruário visual](proposta-visual.html#icones) ou a [lista de ícones no código](design/gen/icons).
-
-- Linguagens — `java`, `c`, `cplusplus`, `csharp`, `python`, `javascript`, `typescript`, `go`, `rust`, `swift`, `kotlin`, `dart`, `php`, `ruby`, `bash`, `lua`, `haskell`, `elixir`, `html5`, `css3`.
-- Frameworks e bibliotecas — `spring`, `react`, `nextjs`, `angular`, `vue`, `svelte`, `nodejs`, `flutter`, `django`, `tailwind`.
-- Dados e infraestrutura — `postgresql`, `mysql`, `mongodb`, `redis`, `docker`, `kubernetes`, `aws`, `firebase`, `git`, `github`, `linux`.
-- Hardware e ferramentas — `arduino`, `raspberrypi`, `vscode`, `figma`, `neovim`.
-
-## Parâmetros
-
-| Parâmetro | Obrigatório | Exemplo |
-|---|---|---|
-| `user` | Sim | `?user=eltobsjr` |
-| `theme` | Não | `&theme=dracula` |
+Arquivos pessoais ficam em `arquivos-locais/` (ignorado pelo Git).
 
 ## Desenvolvimento
 
-Use Node.js 24 para reproduzir o runtime configurado na Vercel.
+Use Node.js 24 (mesmo runtime da Vercel).
 
 ```sh
 npm ci
-npm test -- --runInBand
-node preview.js
-node design/gen/build.js
-node design/gen/page.js
-node design/gen/themes-page.js
+npm test              # 16 suítes
+npm run showcases     # regera sprites e os mostruários em site/
+npm run site          # regera site/data.json (catálogo de cards e ícones)
 ```
 
-`preview.js` gera a prévia dos endpoints. `design/gen/build.js` gera as folhas de sprites para o mostruário com o núcleo Codixel incluso no projeto, e os dois últimos comandos regeneram os HTMLs a partir do código e dos sprites.
+No deploy, a Vercel roda `node scripts/site-data.js` e publica a pasta `site/`. Configure `GITHUB_TOKEN` nas variáveis do projeto para aumentar a cota da API do GitHub.
 
-No deploy, a Vercel publica a prévia em `/` e os mostruários em `/proposta-visual.html` e `/proposta-temas.html`. Configure `GITHUB_TOKEN` como variável de ambiente do projeto para os cards que consultam dados de contribuição autenticados.
+### Cobrinha 16-bit no perfil
+
+`design/gen/snake16.js` converte o SVG do [Platane/snk](https://github.com/Platane/snk) para o visual 16-bit: `node design/gen/snake16.js original.svg saida.svg`. O workflow do repositório de perfil faz isso a cada 5 horas.

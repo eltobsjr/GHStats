@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node scripts/site-data.js && rm -rf public && mkdir -p public && cp -r site/. public/ && cp proposta-visual.html proposta-temas.html public/",
+  "buildCommand": "node scripts/site-data.js && rm -rf public && mkdir -p public && cp -r site/. public/",
   "functions": {
     "api/*.js": {
       "memory": 512,
