@@ -1,0 +1,57 @@
+// Acrescenta ao proposta-perfil-16bit.html (feito pelo Codex): a faixa de classe/nível/XP sob o cenário do RPG
+// e a aba "Mesmo layout + ficha" (cenário + faixa | ficha do herói com radar). Idempotente; não remove nada do original.
+const fs = require('fs')
+const path = require('path')
+const { Px, PAL, shade } = require('./pxui')
+const RD = require('./radar')
+const ctx = require('./themes/context')
+
+const FILE = path.join(__dirname, '..', '..', 'proposta-perfil-16bit.html')
+const t = ctx.team[0]
+const level = 21, base = level * level * 100, next = (level + 1) ** 2 * 100
+const m = { cls: t.cls, name: t.char.name, lang: t.lang, level, xp: Math.round(base + 0.62 * (next - base)), color: ctx.LC[t.lang] || t.char.color, stats: t.stats }
+
+function hud() {
+  const px = new Px(165, 26)
+  px.card('', {})
+  px.panel(0, 0, 165, 26, { fill: PAL.bg2, edge: m.color, hi: m.color, lo: shade(m.color, -0.5) })
+  px.rect(5, 5, 6, 6, m.color); px.rect(5, 5, 6, 1, 'rgba(255,255,255,.45)')
+  px.text(14, 4, m.name.toUpperCase(), PAL.text, 2, 'start', PAL.line)
+  px.text(160, 5, m.lang.toUpperCase(), m.color, 1, 'end')
+  px.text(5, 15, 'LV', PAL.sub, 1); px.text(14, 13, String(m.level), PAL.gold, 2, 'start', PAL.line)
+  px.blocks(30, 16, 70, 4, (m.xp - base) / (next - base), m.color, { cell: 2, gap: 1 })
+  px.text(160, 16, Math.round((m.xp - base) / (next - base) * 100) + '% P/ LV ' + (m.level + 1), PAL.sub, 1, 'end')
+  return px.svg('class="svg-card rpg-hud" role="img" aria-label="Type Wizard, nível 21, TypeScript, 62% para o nível 22"')
+}
+const sheet = RD.charSheet(m, t.char.portrait).replace('<svg ', '<svg class="svg-card" role="img" aria-label="Ficha do herói com radar de atributos" ')
+
+let html = fs.readFileSync(FILE, 'utf8')
+const CAPTION = '<p>Type Wizard · Observatório das Runas</p></figure>'
+const scene = '<div class="pxa a-cls-wizard" role="img" aria-label="Type Wizard dispara sua magia no observatório e descansa entre as ações"></div>'
+
+if (!html.includes('rpg-hud')) {
+  // 1) faixa sob o cenário na aba "Mesmo layout"
+  if (!html.includes(CAPTION)) throw new Error('legenda do RPG não encontrada')
+  html = html.replace(CAPTION, hud() + '</figure>')
+  html = html.replace('</style>', '.profile-rpg .rpg-hud{width:100%;max-width:495px;margin-top:0}.profile-rpg .pxa{margin-bottom:0}.fichabox{display:flex;flex-direction:column}.fichabox{justify-content:center;background:#111637}.fichabox svg.svg-card{width:100%!important;max-width:none!important;height:auto!important}.treemap-wide{grid-column:1/-1}@media(max-width:740px){.fichabox{margin-top:12px}}\n</style>')
+
+  // 2) nova aba: copia a aba "Mesmo layout" e troca a linha do RPG por [cenário + faixa | ficha]
+  const a = html.indexOf('<section role="tabpanel" id="panel-mesmo"')
+  const b = html.indexOf('</section>', a) + '</section>'.length
+  let panel = html.slice(a, b)
+  panel = panel.replaceAll('panel-mesmo', 'panel-ficha').replaceAll('tab-mesmo', 'tab-ficha').replace(' ><div class="reason"><h2>Mesmo layout</h2>', ' hidden><div class="reason"><h2>Mesmo layout + ficha</h2>')
+  panel = panel.replace(/<p>O Tux animado[^<]*<\/p>/, '<p>Igual ao Mesmo layout, mas o Coding RPG ganha a ficha do herói ao lado: retrato, nível, XP e o radar de seis atributos. O treemap desce para uma linha própria.</p>')
+  const fs0 = panel.indexOf('<figure class="profile-feature profile-rpg">')
+  const fs1 = panel.indexOf('<figure class="profile-feature profile-treemap">')
+  const rpgFig = panel.slice(fs0, fs1)
+  const tmEnd = panel.indexOf('</figure>', fs1) + '</figure>'.length
+  const tmFig = panel.slice(fs1, tmEnd).replace('profile-treemap"', 'profile-treemap treemap-wide"')
+  panel = panel.slice(0, fs0) + rpgFig + `<figure class="profile-feature fichabox"><figcaption>Ficha do herói</figcaption>${sheet}</figure>` + tmFig + panel.slice(tmEnd)
+  html = html.slice(0, b) + panel + html.slice(b)
+  // botão da aba logo depois da primeira
+  const btn = '<button type="button" role="tab" id="tab-ficha" aria-controls="panel-ficha" aria-selected="false" tabindex="-1"><strong>Mesmo layout + ficha</strong><span>Tux, carrossel, RPG com ficha e treemap</span></button>'
+  const k = html.indexOf('<button type="button" role="tab" id="tab-sobre"')
+  html = html.slice(0, k) + btn + html.slice(k)
+}
+fs.writeFileSync(FILE, html)
+console.log('ok', Math.round(html.length / 1024) + 'KB', 'rpg-hud:', (html.match(/rpg-hud/g) || []).length)
