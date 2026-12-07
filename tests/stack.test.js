@@ -1,5 +1,5 @@
 const { ICONS } = require('../design/gen/icons')
-const { renderCard, fetchData } = require('../api/stack')
+const { renderCard, fetchData } = require('../lib/stack-handler')
 
 test('ignora chaves desconhecidas e repetidas', () => {
   expect(renderCard(['java', 'inexistente', 'constructor', 'java'])).toBe(renderCard(['java']))
@@ -43,4 +43,20 @@ test('detecta e ordena linguagens principais de repositórios próprios', async 
   ]) }
   await expect(fetchData(gh, 'octocat')).resolves.toEqual(['typescript', 'bash'])
   expect(gh.getRepos).toHaveBeenCalledWith('octocat')
+})
+
+describe('roteamento /api/stack', () => {
+  test('api/langs delega card=stack ao handler de Tech Stack', async () => {
+    const langs = require('../api/langs')
+    const headers = {}
+    let body = ''
+    const res = { setHeader: (k, v) => { headers[k] = v }, end: chunk => { body += chunk } }
+    await langs({ query: { card: 'stack', user: 'x', items: 'java,python' } }, res)
+    expect(body.startsWith('<svg')).toBe(true)
+    expect(body).not.toMatch(/(href|src)="https?:/)
+  })
+  test('o projeto mantém no máximo 12 funções em api/ (limite do plano gratuito da Vercel)', () => {
+    const files = require('fs').readdirSync(require('path').join(__dirname, '..', 'api')).filter(f => f.endsWith('.js') && !f.startsWith('_'))
+    expect(files.length).toBeLessThanOrEqual(12)
+  })
 })

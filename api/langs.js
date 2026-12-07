@@ -50,6 +50,8 @@ function renderCard(langs, theme) {
 }
 
 module.exports = async function handler(req, res) {
+  // /api/stack é roteado para cá (vercel.json): o plano gratuito aceita no máximo 12 funções em api/.
+  if (req.query && req.query.card === 'stack') return require('../lib/stack-handler')(req, res)
   const { user, theme: themeName = 'dark' } = req.query
   const theme = getTheme(themeName)
   res.setHeader('Content-Type', 'image/svg+xml')

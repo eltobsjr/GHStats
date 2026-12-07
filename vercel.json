@@ -8,6 +8,10 @@
   },
   "routes": [
     {
+      "src": "^/api/stack$",
+      "dest": "/api/langs?card=stack"
+    },
+    {
       "src": "^/(proposta-visual|proposta-temas)\\.html$",
       "dest": "/public/$1.html"
     },
