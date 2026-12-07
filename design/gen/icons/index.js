@@ -18,6 +18,7 @@ const ICONS = {
   ...require('./ext3-a'),
   ...require('./ext3-b'),
   ...require('./ext3-c'),
+  ...require('./ext4'),
 }
 
 // apelidos do devicon apontam para o mesmo ícone

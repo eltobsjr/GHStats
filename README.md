@@ -66,6 +66,10 @@ Para ver todos e copiar a chave, use a busca do [site](https://gh-stats-ruddy.ve
 - [Todos os cards em todos os temas](https://gh-stats-ruddy.vercel.app/proposta-temas.html): uma aba por tema, 19 cards cada.
 - [Proposta visual](https://gh-stats-ruddy.vercel.app/proposta-visual.html): personagens, party, ficha com radar e galeria de ícones.
 
+## Responsividade
+
+O estudo, as medições e os furos corrigidos estão em [docs/responsividade.md](docs/responsividade.md).
+
 ## Estrutura do repositório
 
 ```
@@ -74,6 +78,7 @@ lib/            motor: endpoint, cards, temas, dados do GitHub (lib/data), modo 
 design/gen/     geradores de pixel art: temas, ícones (icons/), personagens (chars/), UI 16-bit
 design/vendor/  núcleo Codixel incluído no projeto
 design/assets/  arte de apoio (cobrinha 16-bit)
+docs/           estudo de responsividade
 site/           site estático da Vercel (landing, laboratório, mostruários)
 scripts/        gerador de site/data.json
 tests/          testes (Jest)
