@@ -134,6 +134,21 @@ Contribuições dos últimos 12 meses como gráfico de área.
 
 ---
 
+### Tech Stack
+
+```md
+![Tech Stack](https://gh-stats-ruddy.vercel.app/api/stack?user=SEU_USERNAME&items=java,spring,python&theme=pixel&labels=1&cols=8)
+```
+
+Sem `items`, o card usa as linguagens principais dos seus repositórios próprios. Use `labels=1` para mostrar rótulos, `cols` de 1 a 8 para ajustar a grade e `title` para definir o título. O card aceita `pixel` (padrão), `gameboy`, `arcade`, `cyberpunk`, `oficina`, `synthwave`, `floresta` e `papel`.
+
+Chaves disponíveis
+
+- Linguagens — `java`, `c`, `cplusplus`, `csharp`, `python`, `javascript`, `typescript`, `go`, `rust`, `swift`, `kotlin`, `dart`, `php`, `ruby`, `bash`, `lua`, `haskell`, `elixir`, `html5`, `css3`.
+- Frameworks e bibliotecas — `spring`, `react`, `nextjs`, `angular`, `vue`, `svelte`, `nodejs`, `flutter`, `django`, `tailwind`.
+- Dados e infraestrutura — `postgresql`, `mysql`, `mongodb`, `redis`, `docker`, `kubernetes`, `aws`, `firebase`, `git`, `github`, `linux`.
+- Hardware e ferramentas — `arduino`, `raspberrypi`, `vscode`, `figma`, `neovim`.
+
 ## Parâmetros
 
 | Parâmetro | Obrigatório | Exemplo |

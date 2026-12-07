@@ -1,5 +1,5 @@
 {
-  "buildCommand": "node preview.js && mkdir -p public && cp preview.html public/index.html",
+  "buildCommand": "node preview.js && mkdir -p public && cp preview.html public/index.html && cp proposta-visual.html proposta-temas.html public/",
   "functions": {
     "api/*.js": {
       "memory": 256,
@@ -7,6 +7,13 @@
     }
   },
   "routes": [
-    { "src": "^/$", "dest": "/public/index.html" }
+    {
+      "src": "^/(proposta-visual|proposta-temas)\\.html$",
+      "dest": "/public/$1.html"
+    },
+    {
+      "src": "^/$",
+      "dest": "/public/index.html"
+    }
   ]
 }

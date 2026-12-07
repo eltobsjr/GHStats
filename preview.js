@@ -148,6 +148,8 @@ const html = `<!DOCTYPE html>
   body { background: #090d14; font-family: 'Segoe UI', Ubuntu, sans-serif; color: #c9d1d9; padding: 40px 24px; }
   h1 { font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 8px; }
   .meta { font-size: 13px; color: #484f58; margin-bottom: 40px; }
+  .showcase { display: flex; flex-wrap: wrap; gap: 16px; margin: 16px 0 28px; }
+  .showcase a { color: #79c0ff; }
   .theme-section { margin-bottom: 56px; }
   .theme-title {
     display: inline-block;
@@ -168,6 +170,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <h1>GitHub Stats — Card Preview</h1>
+<nav class="showcase" aria-label="Mostruários"><a href="proposta-visual.html">Proposta visual e galeria de ícones</a><a href="proposta-temas.html">Todos os cards por tema</a></nav>
 <p class="meta">Todos os 13 cards com dados mock — 5 temas</p>
 
 ${themes.map(({ name, theme }) => `

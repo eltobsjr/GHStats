@@ -1,0 +1,163 @@
+const icon = require('./pixel-icon')
+
+module.exports = {
+  spring: icon('Spring', '6db33f b7ee76 3b7826 f3ffe4', `
+    .............b
+    .....bbb....ba
+    ...bbaaaab.ba
+    ..baaaaaaabaa
+    .baaaaaabaaaa
+    .baaaaabbaaaac
+    baaaabbaaaaacc
+    baaabbaaaaddcc
+    baabbaaddddacc
+    badbbddddaaaac
+    .baaddaaaaaac
+    .baaaaaaaaac
+    ..caaaaaaac
+    ....ccccc
+  `),
+  react: icon('React', '61dafb c5f5ff 239dbb', `
+    ...bb......aa
+    ..b..b....a..a
+    ..b...b..a...a
+    ..b....aa....a
+    ...b..abba..a
+    ..bbabaabaaacc
+    .b..aa....aa..c
+    b..a...bb...a..c
+    a..a...aa...a..c
+    .a..aa....aa..c
+    ..aaaaaaaacccc
+    ...a..aacc..c
+    ..a....ac....c
+    ..a...a..c...c
+    ..a..a....c..c
+    ...aa......cc
+  `),
+  nextjs: icon('Next.js', '151515 656565 f6f6f6 050505', `
+    .....bbbbbb
+    ...bbbaaaaaaa
+    ..baaaaaaaaaad
+    .baaaaaaaaaaaad
+    .baaacaaacaaaad
+    baaaccaaacaaaaad
+    baaacccaacaaaad
+    baaacaccacaaaaad
+    baaacaaccaaaaaad
+    baaacaaaccaaaaad
+    .baaaaaaacaaaad
+    .daaaaaaaacaaad
+    ..daaaaaaaacad
+    ...ddaaaaaaac
+    .....dddddd
+  `, 'NEXT'),
+  angular: icon('Angular', 'dd0031 ff657e a61224 fff3f5', `
+    ......bb
+    ...bbbaaccc
+    bbaaaaaacccccc
+    baaaaaaacccccc
+    baaaaaddcccccc
+    .baaadaccdccc
+    .baaadaccdccc
+    .baadaccccdcc
+    .baadddddddcc
+    ..adccccccdc
+    ...accccccc
+    ....accccc
+    .....accc
+    ......cc
+  `),
+  vue: icon('Vue', '42b883 83efb6 35495e 233344', `
+    bbbbccc..cccaaaa
+    .bbbaccccccaaaa
+    .bbbacccccaaaad
+    ..bbaacccaaaad
+    ...baaacaaaaad
+    ...baaaaaaaad
+    ....baaaaaad
+    ....baaaaad
+    .....baaad
+    ......baad
+    ......aad
+    .......d
+  `),
+  svelte: icon('Svelte', 'ff3e00 ff9766 a52700 fff1e8', `
+    .......bbbbbb
+    .....bbaaaaaac
+    ...bbaaaaaddac
+    ..baaaadddaac
+    .baaaaddaaac
+    .baaaadaaacc
+    .baaaaddaaac
+    ..bbaaaaddac
+    ...ccaaaadac
+    ..baddaaaadac
+    .baaddaaadaac
+    .baaaddddaaac
+    ..baaaaaaaac
+    ...cccccccc
+  `),
+  nodejs: icon('Node.js', '339933 82cc66 246426 dcf8cb', `
+    ......bb
+    ....bbaaac
+    ..bbaaaaaccc
+    bbaaaaaaaccccc
+    baaaaaaaaccccc
+    baaaadaaadcccc
+    baaaadaaaaddcc
+    baaaadaaadaacc
+    baaaadaaaadacc
+    baadaaaadaadcc
+    baadaaaadadacc
+    .baaddaaaadcc
+    ...baaccccc
+    .....acc
+  `),
+  flutter: icon('Flutter', '02569b 55d7ff 027dfd 083d6b', `
+    ........bbbbbbb
+    .......bbbbbbb
+    ......bbbbbbb
+    .....bbbbbbb
+    ....bbbbbbb
+    ...bbbbbbb
+    ..bbbbbbb
+    .bbbbbbb
+    ..bbbbb.bbbbbbb
+    ...bbb.bbbbccc
+    ......bbbbccc
+    .....bbbbccc
+    ......ddacccc
+    .......daaaaac
+    ........daaaaac
+    .........dddddd
+  `),
+  django: icon('Django', '092e20 39775c 71b18a e8fff0', `
+    .cccccccccccc
+    cbbbbbbbbbbbba
+    cbbbddbbbbbbba
+    cbbbddbbbbddba
+    cbbbddbbbbbbba
+    cabaddabaddaaa
+    caddaadadddaaa
+    cdaadadadddaaa
+    cdaadadadddaaa
+    cadaadadddaaaa
+    caddddadddaaaa
+    caaaaaaddaaaaa
+    caaaadddaaaaaa
+    .aaaaaaaaaaaa
+  `),
+  tailwind: icon('Tailwind', '06b6d4 83eeff 00859f', `
+    ....bbbb
+    ...baaaabb
+    ..baaaaaaaabb
+    .baa...aaaaaaac
+    .aa.....caaacc
+    .......bbbb
+    ......baaaabb
+    .....baaaaaaaabb
+    ....baa...aaaaac
+    ....aa.....cccc
+  `, 'TWIND'),
+}

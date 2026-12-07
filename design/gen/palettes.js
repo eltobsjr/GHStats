@@ -1,0 +1,3 @@
+const GB = { bg: '#8bac0f', bg2: '#9bbc0f', panel: '#306230', line: '#0f380f', edge: '#0f380f', edgeL: '#306230', edgeD: '#0f380f', text: '#0f380f', sub: '#306230', dim: '#306230', gold: '#0f380f', green: '#0f380f', red: '#0f380f', cyan: '#0f380f', pink: '#0f380f', orange: '#0f380f', purple: '#0f380f' }
+const ARC = { bg: '#0a0a0a', bg2: '#1a0a0a', panel: '#1a1a1a', line: '#000000', edge: '#ff3030', edgeL: '#ff7070', edgeD: '#701010', text: '#ffffff', sub: '#ffd000', dim: '#806000', gold: '#ffd000', green: '#30ff60', red: '#ff3030', cyan: '#30e0ff', pink: '#ff30c0', orange: '#ff8000', purple: '#a060ff' }
+module.exports = { GB, ARC }
