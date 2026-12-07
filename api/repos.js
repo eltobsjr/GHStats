@@ -34,7 +34,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=1800')
   if (!user) return res.end(errorCard('Usage: /api/repos?user=YOUR_USERNAME', theme))
   try {
-    const repos = await fetchData(createClient(), user)
+    const repos = await fetchData(createClient(req.query), user)
     res.end(renderCard(repos, theme))
   } catch (err) {
     if (err.status === 404) return res.end(errorCard(`User "${user}" not found`, theme))

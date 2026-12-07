@@ -76,7 +76,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=1800')
   if (!user) return res.end(errorCard('Usage: /api/dna?user=YOUR_USERNAME', theme))
   try {
-    const profile = await fetchData(createClient(), user)
+    const profile = await fetchData(createClient(req.query), user)
     res.end(renderCard(profile, theme))
   } catch (err) {
     if (err.status === 403) return res.end(errorCard('Rate limit reached. Add GITHUB_TOKEN.', theme))

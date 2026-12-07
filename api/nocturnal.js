@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
   res.setHeader('Cache-Control', 's-maxage=3600, stale-while-revalidate=1800')
   if (!user) return res.end(errorCard('Usage: /api/nocturnal?user=YOUR_USERNAME', theme))
   try {
-    const data = await fetchData(createClient(), user)
+    const data = await fetchData(createClient(req.query), user)
     res.end(renderCard(data, theme))
   } catch (err) {
     if (err.status === 404) return res.end(errorCard(`User "${user}" not found`, theme))
