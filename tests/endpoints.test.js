@@ -40,3 +40,10 @@ test('no máximo 12 funções em api/ (limite do plano gratuito da Vercel)', () 
   const files = require('fs').readdirSync(require('path').join(__dirname, '..', 'api')).filter(f => f.endsWith('.js') && !f.startsWith('_'))
   expect(files.length).toBeLessThanOrEqual(12)
 })
+
+test('treemap shape=tall tem a mesma proporção do card do RPG (495x312)', async () => {
+  const tm = await call('langs', { type: 'treemap', shape: 'tall' })
+  const rpg = await call('rpg', {})
+  const size = svg => svg.match(/<svg[^>]*width="([\d.]+)" height="([\d.]+)"/).slice(1, 3).join('x')
+  expect(size(tm)).toBe(size(rpg))
+})
