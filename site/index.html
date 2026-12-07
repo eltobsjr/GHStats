@@ -1,3 +1,116 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GHStats</title>
-<style>body{margin:0;background:#0e1230;color:#f2f4ff;font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#4fe3ff}</style></head>
-<body><main><h1>GHStats</h1><p>Cards em pixel art para o seu README.</p><p><a href="/proposta-visual.html">Visão geral</a> · <a href="/proposta-temas.html">Todos os temas</a></p></main></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GHStats · cards em pixel art para o seu README</title>
+<meta name="description" content="Monte o seu README com cards em pixel art: RPG de programador, gráficos de linguagens, Tech Stack com 300+ ícones e 8 temas.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#lab">Ir para o laboratório</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#inicio"><span class="logo" aria-hidden="true"></span>GHStats</a>
+    <nav aria-label="Seções">
+      <a href="#galeria">Cards</a><a href="#icones">Ícones</a><a href="#lab" class="cta">Laboratório</a><a href="#usar">Como usar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section id="inicio" class="hero wrap">
+  <div class="hero-text">
+    <p class="kicker">Open source · grátis · sem login</p>
+    <h1>Cards em pixel art<br>para o seu perfil do GitHub</h1>
+    <p class="lead">Um personagem de programador que sobe de nível com o seu código, gráficos de linguagens, carrossel de tecnologias e 8 temas. Tudo vira uma imagem que você cola no README.</p>
+    <p class="actions"><a class="btn primary" href="#lab">Montar o meu README</a><a class="btn" href="#galeria">Ver os cards</a></p>
+  </div>
+  <div class="hero-card"><img id="heroImg" alt="Coding RPG: mago de TypeScript em ação" width="495" height="312"></div>
+</section>
+
+<section id="galeria" class="wrap sec">
+  <h2>Todos os cards</h2>
+  <p class="sub">Escolha um tema e veja como cada card fica. Os dados abaixo são de exemplo.</p>
+  <div class="themes" id="themeBar" role="radiogroup" aria-label="Tema"></div>
+  <div class="grid" id="gallery"></div>
+</section>
+
+<section id="icones" class="wrap sec">
+  <h2>Ícones de tecnologias <span class="pill" id="iconCount"></span></h2>
+  <p class="sub">Pixel art 16×16 desenhada para o Tech Stack. Procure pelo nome e clique para copiar a chave.</p>
+  <div class="search"><label for="iconSearch" class="sr">Buscar ícone</label><input id="iconSearch" type="search" placeholder="Buscar: python, react, docker…" autocomplete="off"></div>
+  <div class="icons" id="iconGrid" aria-live="polite"></div>
+  <p class="more"><button class="btn" id="iconMore" type="button">Mostrar mais</button></p>
+</section>
+
+<section id="lab" class="wrap sec">
+  <h2>Laboratório</h2>
+  <p class="sub">Monte o seu README: arraste os cards (ou toque em <b>Adicionar</b>), ajuste e copie o código.</p>
+
+  <div class="labtabs" role="tablist" aria-label="Painéis do laboratório">
+    <button role="tab" aria-selected="true" data-pane="lib" type="button">Biblioteca</button>
+    <button role="tab" aria-selected="false" data-pane="canvas" type="button">Montagem <b id="blockCount">0</b></button>
+    <button role="tab" aria-selected="false" data-pane="code" type="button">Código</button>
+  </div>
+
+  <div class="lab">
+    <aside class="pane" id="pane-lib" aria-label="Biblioteca de cards">
+      <label class="field"><span>Buscar card ou ícone</span><input id="libSearch" type="search" placeholder="rpg, rosca, python…" autocomplete="off"></label>
+      <div id="libList" class="liblist"></div>
+    </aside>
+
+    <section class="pane" id="pane-canvas" aria-label="Montagem do README">
+      <div class="settings">
+        <label class="field"><span>Usuário do GitHub</span><input id="user" type="text" inputmode="text" placeholder="seu-usuario" maxlength="39" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Tema</span><select id="theme"></select></label>
+        <label class="field"><span>Modelo</span><select id="preset"><option value="">Escolher modelo…</option></select></label>
+      </div>
+      <p class="hint" id="userHint">Sem usuário, a prévia usa dados de exemplo.</p>
+      <ol class="rows" id="rows" aria-label="Linhas do README"></ol>
+      <p class="empty" id="empty">Nada por aqui ainda. Arraste um card da biblioteca ou escolha um modelo.</p>
+    </section>
+
+    <aside class="pane" id="pane-code" aria-label="Código para o README">
+      <div class="out-head"><h3>Cole no seu README.md</h3>
+        <div class="seg" role="radiogroup" aria-label="Formato"><button role="radio" aria-checked="true" data-fmt="html" type="button">HTML</button><button role="radio" aria-checked="false" data-fmt="md" type="button">Markdown</button></div>
+      </div>
+      <textarea id="code" readonly spellcheck="false" aria-label="Código gerado"></textarea>
+      <p class="actions"><button class="btn primary" id="copy" type="button">Copiar código</button><button class="btn" id="share" type="button">Copiar link da montagem</button></p>
+      <p class="hint" id="copyMsg" role="status"></p>
+      <ul class="tips">
+        <li>Lado a lado: o GitHub não tem colunas; usamos duas imagens de 49%.</li>
+        <li>O GitHub guarda as imagens em cache por algumas horas.</li>
+        <li>Seu perfil precisa ser público; commits privados só aparecem com o token do servidor.</li>
+      </ul>
+    </aside>
+  </div>
+</section>
+
+<section id="usar" class="wrap sec">
+  <h2>Como usar</h2>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Escolha</h3><p>No laboratório, monte as linhas do README com os cards e os ícones que quiser.</p></div>
+    <div class="step"><b>2</b><h3>Copie</h3><p>Copie o código gerado. Ele é só <code>&lt;img&gt;</code>, funciona em qualquer README.</p></div>
+    <div class="step"><b>3</b><h3>Cole</h3><p>Cole no <code>README.md</code> do repositório com o seu nome de usuário (o mesmo nome do usuário).</p></div>
+  </div>
+  <h3 class="mt">Direto pela URL</h3>
+  <pre class="url">https://gh-stats-ruddy.vercel.app/api/<b>rpg</b>?user=<b>SEU_USUARIO</b>&amp;theme=<b>pixel</b></pre>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Parâmetro</th><th>Valores</th></tr></thead>
+    <tbody>
+      <tr><td><code>user</code></td><td>usuário do GitHub (obrigatório)</td></tr>
+      <tr><td><code>theme</code></td><td>pixel, gameboy, arcade, cyberpunk, oficina, synthwave, floresta, papel</td></tr>
+      <tr><td><code>type</code> (langs)</td><td>donut, bars, stack, waffle, treemap · <code>shape=tall</code> alinha o treemap com o RPG</td></tr>
+      <tr><td><code>view</code> (rpg)</td><td>scene (padrão), party, sheet</td></tr>
+      <tr><td><code>items</code> (stack)</td><td>chaves separadas por vírgula · <code>marquee=1</code> para o carrossel · <code>labels=1</code> · <code>cols=1..8</code></td></tr>
+      <tr><td><code>demo=1</code></td><td>dados de exemplo, sem consultar o GitHub</td></tr>
+    </tbody>
+  </table></div>
+</section>
+</main>
+
+<footer class="foot wrap"><p>GHStats · <a href="https://github.com/eltobsjr/GHStats">código no GitHub</a> · <a href="/proposta-temas.html">todos os cards em todos os temas</a></p></footer>
+<script src="app.js"></script>
+</body>
+</html>
